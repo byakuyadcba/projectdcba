@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /yukkuri-yacht/pdf/
+Disallow: /images/yukkuri-yacht/
 Sitemap: https://project-dcba.com/sitemap.xml

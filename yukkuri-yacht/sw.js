@@ -1,4 +1,4 @@
-const cacheName = 'dcba-yukkuri-score-v2';
+const cacheName = 'dcba-yukkuri-score-v3';
 const assets = ['score.html','rules.js','guide.js','style.css','score.js'].map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets))));
 self.addEventListener('activate', event => event.waitUntil((async () => {
