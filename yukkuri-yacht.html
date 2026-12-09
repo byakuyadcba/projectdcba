@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex, nofollow, noimageindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ゆっくりヨット｜Project-D.C.B.A</title>
-<link rel="stylesheet" href="yukkuri-yacht/style.css?v=hero-2">
+<link rel="stylesheet" href="yukkuri-yacht/style.css?v=first-game">
 <script src="yukkuri-yacht/rules.js" defer></script><script src="yukkuri-yacht/guide.js" defer></script>
 <body><header class="mast"><a href="index.html"><span class="pip" aria-hidden="true">⚄</span> Project-D.C.B.A</a><span>ゆっくりサイコロ 購入特典</span></header>
 <main class="wrap">
@@ -14,18 +14,58 @@
 <div class="intro">
   <p class="lead">役をそろえる？<br><span>ゆっくり１体の</span><span>応援を狙う？</span></p>
   <p>５個のサイコロを振って、好きな目をキープ。最大２回の振り直しで、とっておきの手を作ろう！</p>
-  <p>サイコロゲーム「ヨット」のゆっくりアレンジです。</p>
+  <p>サイコロゲーム「ヨット」のゆっくりアレンジ。１人12手番で、合計点を競います。</p>
   <p class="spec"><span>１〜４人用</span> ／ <span>実物サイコロ５個</span></p>
 </div>
 <div class="felt"><div class="cast"><figure><img src="images/yukkuri-yacht/reimu-portrait.webp" alt=""><figcaption>霊夢</figcaption></figure><figure><img src="images/yukkuri-yacht/marisa-portrait.webp" alt=""><figcaption>魔理沙</figcaption></figure><figure><img src="images/yukkuri-yacht/sanae-portrait.webp" alt=""><figcaption>早苗</figcaption></figure><figure><img src="images/yukkuri-yacht/cirno-portrait.webp" alt=""><figcaption>チルノ</figcaption></figure><figure><img src="images/yukkuri-yacht/remilia-portrait.webp" alt=""><figcaption>レミリア</figcaption></figure></div></div>
 </div>
 </section>
-<nav class="actions" aria-label="ゲームメニュー"><a class="main-action" href="yukkuri-yacht/score.html"><small>SCORE SHEET</small>スマホで得点をつける <b>↗</b></a><a href="#print"><small>PRINT</small>得点表を印刷する <b>↓</b></a><a href="#rules"><small>HOW TO PLAY</small>遊び方を見る <b>↓</b></a></nav>
-<div class="columns"><section id="rules" class="card"><p class="kicker">HOW TO PLAY</p><h2>遊び方</h2><ol class="steps" data-steps></ol><aside><strong>ゆっくりの応援ボーナス</strong><p data-cheer></p><p data-fight></p><p class="timing" data-timing></p></aside><p data-face></p><p>上段ボーナス・連続ヨットの追加点はありません。</p>
-<details><summary>12欄の条件と得点</summary><table><tbody data-rules></tbody></table></details><details><summary>出目から見る採点例</summary><dl data-examples></dl></details></section>
-<div><section id="print" class="card"><p class="kicker">PRINT &amp; PLAY</p><h2>紙で遊ぶ</h2><p>得点表は各１枚で４人分。人数分の名前を書き、筆記具を用意してください。</p>
-<div class="resource"><strong>A4 得点表</strong><small>家庭・コンビニでの印刷用</small><a href="yukkuri-yacht/score-a4.html">印刷用HTML</a> <a href="yukkuri-yacht/pdf/score-a4.pdf">PDFを開く</a> <a href="yukkuri-yacht/pdf/score-a4.pdf" download>保存</a></div><div class="resource"><strong>A5 得点表</strong><small>二つ折りの同梱用</small><a href="yukkuri-yacht/score-a5.html">印刷用HTML</a> <a href="yukkuri-yacht/pdf/score-a5.pdf">PDFを開く</a> <a href="yukkuri-yacht/pdf/score-a5.pdf" download>保存</a></div><div class="resource"><strong>A5 ルールブック</strong><small>両面印刷・二つ折り</small><a href="yukkuri-yacht/rules-a5.html">印刷用HTML</a> <a href="yukkuri-yacht/pdf/rules-a5.pdf">PDFを開く</a> <a href="yukkuri-yacht/pdf/rules-a5.pdf" download>保存</a></div>
+<section class="card preparation" aria-labelledby="ready-title">
+  <h2 id="ready-title">最初に用意するもの</h2>
+  <p><strong>６面サイコロ５個</strong>を全員で使います。５個とも同じキャラでOK。顔の面はどのキャラも「１」です。</p>
+  <p><strong>得点の記録方法</strong>を１つ選んでください。</p>
+  <div class="record-methods">
+    <div><h3>スマホで記録</h3><p>スマホ１台で４人まで。人数と名前を入れれば準備完了。合計は自動で計算します。</p><a class="button primary" href="yukkuri-yacht/score.html">スマホで得点をつける</a></div>
+    <div><h3>得点表に書く</h3><p>４人分の得点表を１枚と筆記具を用意し、遊ぶ人の名前を上に書きます。</p><a class="button" href="yukkuri-yacht/pdf/score-a4.pdf">印刷用得点表を開く（A4）</a><p class="note"><a href="#print">試遊卓用のルールブックも印刷できます</a></p></div>
+    <div><h3>メモに手書き</h3><p>紙と筆記具があれば遊べます。縦に12の欄と合計、横に遊ぶ人の名前を書きます。</p><details><summary>写す欄を見る</summary><ol class="copy-list" data-slot-names></ol><p>最後に「合計」。使うまでは空欄にしておきます。</p></details></div>
+  </div>
+  <a class="turn-link" href="#rules">最初の手番の遊び方を見る ↓</a>
+</section>
+<div class="columns">
+  <section id="rules" class="card" aria-labelledby="turn-title">
+    <h2 id="turn-title">自分の手番でやること</h2>
+    <p>最初に振る人と遊ぶ順番を決めたら、スタート！</p>
+    <ol class="turns">
+      <li><h3>５個すべて振る</h3><p>まずは出目を見て、残したい目を探しましょう。同じ数字を集めたり、連番を狙ったりできます。</p></li>
+      <li><h3>好きな目を残して、振り直す</h3><p>残りを振り直せるのは<strong>最大２回</strong>。気に入ったらいつ止めてもOK。一度残したサイコロも、次の振り直しで振れます。</p></li>
+      <li><h3>空いている１欄に得点を記録する</h3><p>最後の５個で<a href="#categories">12の得点欄</a>から１つ選びます。いくつ役ができても使えるのは１欄だけ。条件を満たさない欄を選んだら「０」と書き、その欄は使用済みにします。</p></li>
+      <li><h3>次の人に５個を渡す</h3><p>次の人も５個すべて振って始めます。スマホでは次の人の名前をタップ。１人プレイならそのまま次の手番へ。</p></li>
+    </ol>
+    <p class="finish"><strong>全員が12欄を埋めたら終了！</strong> 合計点がいちばん高い人の勝ち。同点は同順位で、最高点が並べば同時優勝です。１人なら今回の合計点が自分のスコアです。</p>
+  </section>
+  <section class="card example" aria-labelledby="example-title">
+    <h2 id="example-title">たとえば、最初の１手</h2>
+    <p>「６」の欄で高得点を狙ってみましょう。</p>
+    <h3>１投目</h3>
+    <div class="roll"><img src="images/yukkuri-yacht/reimu-die-face.webp" alt="ゆっくり（１）"><span>６</span><span>６</span><span>２</span><span>４</span></div>
+    <p>ゆっくり１体と６を２個残して、２と４だけを振り直します。</p>
+    <h3>２投目のあと</h3>
+    <div class="roll"><img src="images/yukkuri-yacht/reimu-die-face.webp" alt="ゆっくり（１）"><span>６</span><span>６</span><span>６</span><span>６</span></div>
+    <p>どちらも６になった！ ここで振るのをやめて「６」に記録。６が４個で24点、ゆっくりがちょうど１体なので、<strong>応援パワーで48点！</strong></p>
+    <p>フォーダイスにもなる出目ですが、今回は「６」だけに48点を書きます。フォーダイスは次の手番以降に使えます。</p>
+  </section>
+</div>
+<section class="card" aria-labelledby="ref-title">
+  <h2 id="ref-title">得点をつけるときに</h2>
+  <aside><strong>ゆっくりの応援ボーナス</strong><p data-cheer></p><p data-fight></p><p class="timing" data-timing></p></aside>
+  <p data-face></p><p>上段ボーナス・連続ヨットの追加点はありません。</p>
+  <div id="categories"><h3>12欄の条件と得点</h3><table aria-label="12欄の条件と得点"><tbody data-rules></tbody></table></div>
+  <details><summary>ほかの出目の採点例</summary><dl data-examples></dl></details>
+  <a class="button primary" href="yukkuri-yacht/score.html">スマホ得点表を開く</a>
+</section>
+<div class="columns"><section id="print" class="card"><h2>得点表・ルールを印刷する</h2><p>試遊卓に置くなら、二つ折りのルールブックと得点表を１枚ずつ。手元で遊び方を確認できます。</p>
+<div class="resource"><strong>A4 得点表</strong><small>家庭・コンビニでの印刷用</small><a href="yukkuri-yacht/score-a4.html">印刷用HTML</a> <a href="yukkuri-yacht/pdf/score-a4.pdf">PDFを開く</a> <a href="yukkuri-yacht/pdf/score-a4.pdf" download>保存</a></div><div class="resource"><strong>A5 得点表</strong><small>コンパクトな４人用</small><a href="yukkuri-yacht/score-a5.html">印刷用HTML</a> <a href="yukkuri-yacht/pdf/score-a5.pdf">PDFを開く</a> <a href="yukkuri-yacht/pdf/score-a5.pdf" download>保存</a></div><div class="resource"><strong>A5 ルールブック</strong><small>両面印刷・二つ折り</small><a href="yukkuri-yacht/rules-a5.html">印刷用HTML</a> <a href="yukkuri-yacht/pdf/rules-a5.pdf">PDFを開く</a> <a href="yukkuri-yacht/pdf/rules-a5.pdf" download>保存</a></div>
 <p class="note">端末やプリンターに合わせてPDFを保存し、用紙サイズを選んで原寸で印刷してください。</p></section>
-<section class="card"><h2>ゆっくりサイコロ</h2><p>５人のゆっくりが、ころんと大きな22mmのサイコロに。５個お迎えいただくと、紙のルールと得点表がついてきます。推しを５個集めても、遊び方は一緒です。</p>
-<div class="dice-strip"><img src="images/yukkuri-yacht/reimu-die-face.webp" alt="霊夢の１の面"><img src="images/yukkuri-yacht/marisa-die-face.webp" alt="魔理沙の１の面"><img src="images/yukkuri-yacht/sanae-die-face.webp" alt="早苗の１の面"><img src="images/yukkuri-yacht/cirno-die-face.webp" alt="チルノの１の面"><img src="images/yukkuri-yacht/remilia-die-face.webp" alt="レミリアの１の面"></div></section></div></div>
+<section class="card"><h2>ゆっくりサイコロ</h2><p>５人のゆっくりが、ころんと大きな22mmのサイコロに。５個購入の特典として、このページで「ゆっくりヨット」を遊べます。推しを５個集めても、遊び方は一緒です。</p>
+<div class="dice-strip"><img src="images/yukkuri-yacht/reimu-die-face.webp" alt="霊夢の１の面"><img src="images/yukkuri-yacht/marisa-die-face.webp" alt="魔理沙の１の面"><img src="images/yukkuri-yacht/sanae-die-face.webp" alt="早苗の１の面"><img src="images/yukkuri-yacht/cirno-die-face.webp" alt="チルノの１の面"><img src="images/yukkuri-yacht/remilia-die-face.webp" alt="レミリアの１の面"></div></section></div>
 </main><footer>Project-D.C.B.A　／　イラスト：ちゃけ</footer></body></html>

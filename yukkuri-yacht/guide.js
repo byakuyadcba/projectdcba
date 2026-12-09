@@ -8,3 +8,11 @@ for (const key of ['steps','examples','bonus','cheer','fight','timing','face']) 
     else el.textContent = Yacht[key];
   }
 }
+
+for (const list of document.querySelectorAll('[data-slot-names]')) {
+  for (const name of Yacht.names) {
+    const row = document.createElement('li');
+    row.textContent = name;
+    list.append(row);
+  }
+}
