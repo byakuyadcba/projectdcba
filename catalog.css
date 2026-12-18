@@ -58,14 +58,14 @@ summary:hover, details[open] summary { color: var(--accent) }
 .langs a:hover { background: var(--paper) }
 .foot svg { margin-left: .2rem; width: .9em }
 main { padding-bottom: clamp(3rem, 7vw, 7rem) }
-.kicker, .meta, .caption small, .controls, time { font: 600 .8rem/1.5 "Segoe UI", sans-serif; letter-spacing: .09em }
+.kicker, .meta, .controls { font: 600 .8rem/1.5 "Segoe UI", sans-serif; letter-spacing: .09em }
 .kicker { color: var(--accent); margin-bottom: 1rem; display: flex; align-items: center; gap: .8rem }
 .kicker::before { content: ""; display: block; width: 2rem; height: 2px; background: currentColor; flex: none }
 .actions { flex-wrap: wrap; gap: .85rem 1.5rem; margin-top: 1.6rem }
 .button, .textlink, .back { display: inline-flex; gap: .65em; font-size: .92rem; font-weight: 650; line-height: 1.4 }
 .button { padding: .9rem 1.25rem; justify-content: center; border-radius: 5px; border: 1px solid var(--ink) }
-.primary, .booth { background: var(--ink); color: white }
-.button:hover { background: var(--accent); border-color: var(--accent); color: white }
+.primary, .shops .button:first-child { background: var(--ink); color: white }
+.button:hover, .shops .button:hover { background: var(--accent); border-color: var(--accent); color: white }
 .textlink { padding: .42rem 0; border-bottom: 1px solid currentColor }
 .textlink svg, .grid h2 svg, .caption svg { color: var(--accent) }
 .hero, .profile, .detail, .notes section, .methods { display: grid; gap: clamp(2rem, 5vw, 5rem) }
@@ -79,55 +79,65 @@ main { padding-bottom: clamp(3rem, 7vw, 7rem) }
   background: radial-gradient(#b8a99d 1px, transparent 1.1px) 0 0 / 8px 8px;
 }
 .show img, .detail img { box-shadow: 0 15px 30px -18px #16213788 }
-.caption { padding: 1.1rem 10rem 0 0; min-height: 62px; gap: .5rem; flex-wrap: wrap }
+.caption { padding: 1.1rem 10rem 0 0; min-height: 62px }
 .caption b { gap: .7rem; font-size: 1.05rem }
-.caption small, .controls, .meta, .note, dt, .back, .news time { color: var(--muted) }
+.controls, .meta, .note, dt, .back { color: var(--muted) }
 .controls { position: absolute; right: 0; bottom: 0; height: 44px; gap: .55rem; font-variant-numeric: tabular-nums }
 .controls b { color: var(--ink) }
-.controls button, dialog button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #b7bbc3; font-size: 1.1rem }
+.controls button, .close { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #b7bbc3; font-size: 1.1rem }
 .controls button:hover { border-color: currentColor }
 .controls button:first-child svg, .back svg { transform: rotate(180deg) }
 .profile, .notes section { grid-template-columns: 30% 1fr; border-top: 1px solid var(--line); padding: 3.5rem 0 }
 .profile .kicker { margin-bottom: .6rem }
-.news { border-top: 1px solid var(--line); padding-top: 2.5rem }
-.news h2 { margin-bottom: 1rem }
-.news p { display: flex; align-items: baseline; gap: 2rem; font-size: .95rem; padding: .45rem 0 }
-time { flex: none }
-.news a { text-decoration: underline; text-underline-offset: .22em }
+.home-info { display: grid; grid-template-columns: repeat(2,1fr); gap: 7%; border-top: 1px solid var(--line); padding-top: 3rem }
+.home-info section { display: flex; flex-direction: column; align-items: start }
+.home-info h2 { font-size: clamp(1.4rem, 2.15vw, 1.85rem) }
+.home-info p { margin: 1rem 0; color: var(--muted) }
+.home-info .textlink { margin-top: auto }
 .heading { padding: 4rem 0 2.5rem }
-.heading:has(+ .grid) { padding: 2.6rem 0 .6rem }
-.heading:has(+ .grid) > p:not(.kicker) { margin-top: .85rem }
-.heading > .textlink, .notes .textlink, .packing .textlink, .guide-link { margin-top: 1rem }
+.heading.collection { padding: 2.6rem 0 .6rem }
+.collection > p:not(.kicker) { margin-top: .85rem }
+.heading > .textlink, .notes .textlink, .guide-link { margin-top: 1rem }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3.4rem 2rem; margin: 1.8rem 0 }
 .grid article { position: relative; scroll-margin: 1.5rem }
 #hifuu { scroll-margin: 1.5rem }
 .art { display: block; position: relative; cursor: zoom-in }
-.art span { display: flex; align-items: center; position: absolute; right: .6rem; bottom: .6rem; background: #11182be6; color: white; border-radius: 4px; padding: .45rem .65rem; gap: .4rem; font-size: .8rem }
-.art:hover span { background: var(--accent) }
+.art > span { display: flex; align-items: center; position: absolute; right: .6rem; bottom: .6rem; background: #11182be6; color: white; border-radius: 4px; padding: .45rem .65rem; gap: .4rem; font-size: .8rem }
+.art:hover > span { background: var(--accent) }
 .work { position: relative }
 .work h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 6px }
 .work h2 a:focus-visible::after { outline: 3px solid #1975cb; outline-offset: 4px }
-.zoom { position: absolute; top: .6rem; right: .6rem; background: #11182bd9; color: white; border-radius: 50%; width: 40px; height: 40px; display: grid; place-items: center; cursor: zoom-in }
+.zoom { position: absolute; top: .6rem; right: .6rem; background: #11182bd9; color: white; border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; cursor: zoom-in }
 .zoom:hover { background: var(--accent); color: white }
 .card-meta { position: relative }
-.meta { position: absolute; top: 0; left: 0; min-height: 44px; gap: .85rem; font-size: .78rem; letter-spacing: .02em }
-.meta span { color: var(--accent) }
+.meta { position: absolute; top: 0; left: 0; min-height: 44px; font-size: .9rem; font-weight: 500; letter-spacing: .015em }
 .quick-buy summary { width: fit-content; margin-left: auto }
 .quick-buy .shops { padding-top: .4rem }
 .grid h2 { font-size: 1.45rem; margin-top: 1rem }
 .grid h2 a { gap: .7rem }
 .shops { margin-top: auto; display: flex; flex-wrap: wrap; gap: .65rem }
-.shops .button { flex: 1 1 auto; font-size: .87rem; padding: .78rem .6rem; gap: .45rem }
+.shops .button { flex: 1 1 8rem; font-size: .9rem; padding: .75rem .45rem; gap: .35rem; white-space: nowrap }
+.shops small { display: block; font-weight: 400; margin-top: .12rem; font-size: .81rem; white-space: normal }
 .back { margin: 2.25rem 0 }
-.detail { grid-template-columns: 54% 1fr }
-.detail h1 { font-size: clamp(2rem, 3.2vw, 3rem); margin-bottom: 1.2rem }
-.detail h1 small { display: block; font: 600 1.05rem/1.6 "Segoe UI", sans-serif; color: var(--muted); margin-top: .4rem; letter-spacing: .04em }
-.detail h2, .notes h2, .packing h2 { font: 650 1.05rem/1.6 "Segoe UI", sans-serif; margin-bottom: .8rem }
+.detail {
+  grid-template-columns: 54% minmax(0,1fr);
+  grid-template-areas: "art description" "art purchase" "specs purchase";
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  row-gap: 1.6rem;
+}
+.detail .art { grid-area: art }
+.description { grid-area: description }
+.detail dl { grid-area: specs; margin: 0 }
+.purchase { grid-area: purchase }
+.purchase .actions { gap: .6rem 1.25rem; margin-top: .75rem }
+.purchase .note + .note { margin-top: .5rem }
+.detail h1 { font-size: clamp(2rem, 3.2vw, 3rem); margin-bottom: 1rem }
+.detail h2 { font: 650 1.05rem/1.6 "Segoe UI", sans-serif; margin-bottom: .8rem }
 dl { margin: 1.6rem 0; font-size: .92rem }
 dl div { display: grid; grid-template-columns: 36% 1fr; gap: .5rem; padding: .6rem 0; border-top: 1px solid var(--line) }
 dl div:last-child { border-bottom: 1px solid var(--line) }
-.note { margin-top: .95rem; font-size: .85rem }
-.packing { margin-top: 3rem; border-left: 3px solid var(--accent); padding-left: 1.5rem }
+.note { margin-top: .95rem; font-size: .9rem }
 .methods { grid-template-columns: 1fr 1fr; margin-bottom: 3rem; gap: 1.5rem }
 .methods section { display: flex; flex-direction: column; align-items: flex-start; background: #f0eee9; padding: clamp(1.3rem, 3.3vw, 3rem) }
 .methods h3 { font: bold 1.7rem/1.3 var(--serif); margin: 0 }
@@ -138,17 +148,23 @@ dl div:last-child { border-bottom: 1px solid var(--line) }
 .notes .actions { margin-top: 0 }
 footer { background: var(--ink); color: white; padding: 2.5rem 0 }
 .foot, .foot div { flex-wrap: wrap; gap: 1rem 1.5rem; font-size: .92rem }
-footer .mark { fill: #ff8b83 }
 footer a:hover { color: #ffb3a9 }
-dialog { background: transparent; border: 0; padding: 0; width: min(96vw, 130vh, 1200px); max-width: none }
+dialog { background: transparent; border: 0; padding: 0; width: min(96vw, 1200px); max-width: none; max-height: 98dvh }
 dialog::backdrop { background: #090c17ec }
-dialog button { background: white; font-size: 1.6rem; display: block; margin: .5rem .5rem .8rem auto; line-height: 1 }
-dialog img { max-height: 78vh; object-fit: contain }
+.viewer-actions { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin: .5rem .5rem .8rem }
+.close { background: white; font-size: 1.6rem; line-height: 1 }
+.magnify { color: white; font-size: .95rem; padding: .6rem 1rem; border: 1px solid #ffffff99; border-radius: 2rem }
+.magnify:hover { background: white; color: var(--ink) }
+.viewport { overflow: auto; max-height: calc(94dvh - 5rem); overscroll-behavior: contain }
+.viewport:focus-visible { outline-offset: -3px }
+.viewport img { margin: auto; width: auto; max-width: 100%; max-height: calc(94dvh - 5rem); cursor: zoom-in }
+.viewport.enlarged img { width: max(175%, 1000px); max-width: none; max-height: none; cursor: zoom-out }
 body:has(dialog[open]) { overflow: hidden }
 @media (max-width: 1080px) {
   .grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .detail { grid-template-columns: 48% 1fr }
-  .caption small { display: none }
+  .art > span { width: 44px; height: 44px; border-radius: 50%; font-size: 1rem; justify-content: center }
+  .zoom-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 }
 @media (max-width: 820px) {
   .bar { min-height: 68px; flex-wrap: wrap; gap: 0 .8rem; padding: .65rem 0 }
@@ -165,17 +181,19 @@ body:has(dialog[open]) { overflow: hidden }
   .show::before { inset: -.65rem -.65rem 3.7rem 25% }
   .profile, .notes section { grid-template-columns: 1fr; gap: .8rem }
   .profile { padding: 2rem 0 }
-  .notes h2 { margin: 0 }
   .heading { padding: 2.5rem 0 1.8rem }
   .grid { gap: 2.4rem 1.3rem }
-  .back { margin: 1.5rem 0 }
-  .detail { gap: 1.8rem }
-  .detail .kicker { margin-bottom: .6rem }
+  .back { margin: 1.25rem 0 }
+  .detail { grid-template-areas: "art" "description" "specs" "purchase"; grid-template-rows: auto; gap: 1.15rem }
+  .detail .kicker { margin-bottom: .4rem }
+  .detail h1 { margin-bottom: .6rem }
+  .detail dl div { padding: .4rem 0 }
+  .home-info { grid-template-columns: 1fr; gap: 2rem; padding-top: 2rem }
+  .home-info section + section { border-top: 1px solid var(--line); padding-top: 2rem }
 }
 @media (max-width: 650px) {
   .brand { font-size: 1.2rem }
   .grid, .methods { grid-template-columns: minmax(0,1fr) }
-  .news p { flex-direction: column; gap: .2rem }
   .caption { padding-right: 8.5rem }
   .caption b { font-size: .95rem; gap: .25rem }
   .controls { gap: .25rem; letter-spacing: 0 }

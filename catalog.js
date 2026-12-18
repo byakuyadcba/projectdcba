@@ -45,17 +45,39 @@
   }
 
   const dialog = document.querySelector("dialog");
-  if (!dialog?.showModal) return;
+  if (!dialog?.showModal || !dialog.querySelector(".viewer-actions")) return;
   const picture = dialog.querySelector("img");
-  const close = dialog.querySelector("button");
+  const viewport = dialog.querySelector(".viewport");
+  const close = dialog.querySelector(".close");
+  const magnify = dialog.querySelector(".magnify");
   let opener;
+
+  function setZoom(enlarged, x = 0.5, y = 0.5) {
+    viewport.classList.toggle("enlarged", enlarged);
+    magnify.textContent = enlarged ? magnify.dataset.fit : magnify.dataset.closer;
+    viewport.scrollLeft = enlarged ? x * picture.clientWidth - viewport.clientWidth / 2 : 0;
+    viewport.scrollTop = enlarged ? y * picture.clientHeight - viewport.clientHeight / 2 : 0;
+  }
+
+  magnify.addEventListener("click", () => {
+    const enlarge = !viewport.classList.contains("enlarged");
+    setZoom(enlarge);
+    if (enlarge) viewport.focus({ preventScroll: true });
+  });
+  picture.addEventListener("click", event => {
+    const bounds = picture.getBoundingClientRect();
+    setZoom(!viewport.classList.contains("enlarged"),
+            (event.clientX - bounds.left) / bounds.width,
+            (event.clientY - bounds.top) / bounds.height);
+  });
   document.querySelectorAll("[data-zoom]").forEach(link => {
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       opener = link;
       picture.src = link.href;
-      picture.alt = link.parentElement.querySelector("img").alt;
+      picture.alt = (link.querySelector("img") || link.parentElement.querySelector("img")).alt;
+      setZoom(false);
       dialog.showModal();
       close.focus();
       window.trackEvent?.("modal_open", {
@@ -65,8 +87,9 @@
       });
     });
   });
+  close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => {
-    if (event.target !== picture) dialog.close();
+    if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => opener?.focus({ preventScroll: true }));
 })();

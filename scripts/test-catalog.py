@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 import json
+import re
 import xml.etree.ElementTree as ET
 
 from playwright.sync_api import sync_playwright
@@ -42,6 +43,22 @@ def check_pages(page):
             assert page.eval_on_selector_all("link[hreflang]",
                 "els => Object.fromEntries(els.map(e => [e.hreflang, e.href]))") == expected
             assert page.locator("h1").count() == 1
+            # Include hidden slides, accessible labels and link previews. SKUs belong
+            # in image paths and analytics attributes, never in customer-facing copy.
+            copy = page.evaluate("""() => [
+                document.title, document.body.textContent,
+                ...Array.from(document.querySelectorAll('[alt],[aria-label],[title]'),
+                  el => [el.alt, el.getAttribute('aria-label'), el.title].join(' ')),
+                ...Array.from(document.querySelectorAll(
+                  'meta[name="description"],meta[property^="og:"]:not([property="og:image"])'
+                ), el => el.content)
+            ].join(' ')""")
+            assert not any(p["sku"] in copy for p in PRODUCTS), (lang, name)
+            assert not re.search(r"TH\d+PM|商品編號|商品番号|全作品を見る|\{count\}", copy), (lang, name)
+            if not name.startswith("playmat-"):
+                assert page.locator("body").get_attribute("data-product") == "none"
+            if name in ("index.html", "playmats.html"):
+                assert page.locator('main a[href$="event-playmats.html"]').count() == 1
             assert page.locator('#main-nav > *').count() == 3
             assert page.locator('header a[href="about.html"]').count() == (0 if name == "about.html" else 1)
             assert page.locator('footer a').count() == 3
@@ -84,14 +101,22 @@ def check_pages(page):
                 assert page.locator('header').bounding_box()["height"] < 92, (name, lang, width)
             if name == "playmats.html":
                 assert page.locator("article").count() == len(PRODUCTS)
+                assert str(len(PRODUCTS)) in page.locator(".collection p").inner_text()
                 assert page.locator(".quick-buy a:visible").count() == 0
                 for p in PRODUCTS:
                     assert page.locator("#" + p["slug"] + " h2 a").get_attribute("href") == f"playmat-{p['slug']}.html"
+                    assert page.locator("#" + p["slug"] + " .meta").inner_text() == f'{p["width"]} × 300 mm'
             if name.startswith("playmat-"):
                 p = next(row for row in PRODUCTS if name == f"playmat-{row['slug']}.html")
+                assert page.locator("body").get_attribute("data-product") == p["sku"]
                 assert page.locator(".detail img").get_attribute("src").endswith(p["sku"] + ".png")
                 assert p["artist"] in page.locator(".detail").inner_text()
                 assert f'{p["width"]} × 300 mm' in page.locator("dl").inner_text()
+                assert page.locator(".purchase .shops small").count() == 2
+            if name.startswith("playmat"):
+                order = ["booth", "akbh"] if lang == "ja" else ["akbh", "booth"]
+                assert page.eval_on_selector_all(".shops a", "els=>els.map(e=>e.dataset.shop)") == (
+                    order * (len(PRODUCTS) if name == "playmats.html" else 1))
             # Exercise all shop anchors without ever navigating to an external site.
             results = page.evaluate("""() => {
               window.addEventListener('click', e => e.preventDefault());
@@ -146,9 +171,24 @@ def check_mobile_menu(page):
     menu.click()
     page.locator("h1").click()
     assert not page.locator("#main-nav").is_visible()
+    page.goto(HOST + "/en/playmat-sakuya.html")
+    page.locator(".art").click()
+    page.wait_for_function("document.querySelector('dialog img').naturalWidth > 0")
+    viewport = page.locator("dialog .viewport")
+    page.locator(".magnify").click()
+    assert viewport.evaluate("e => e.scrollWidth > e.clientWidth * 1.5 && e.scrollLeft > 0")
+    page.locator(".magnify").click()
+    assert viewport.evaluate("e => e.scrollWidth === e.clientWidth")
+    page.locator("dialog img").click(position={"x": 30, "y": 70})
+    assert viewport.evaluate("e => e.scrollWidth > e.clientWidth && e.scrollLeft === 0")
+    page.locator("dialog .close").click()
+    assert page.locator(".art").evaluate("e => e === document.activeElement")
+    page.locator(".art").click()
+    assert viewport.evaluate("e => e.scrollWidth === e.clientWidth")
+    page.keyboard.press("Escape")
     page.set_viewport_size({"width": 1280, "height": 850})
     page.locator("#main-nav").wait_for(state="visible")
-    print("OK: responsive menu, focus, language dropdown and navigation")
+    print("OK: responsive menu, focus, language dropdown, navigation and mobile artwork zoom")
 
 
 def check_actions(page):
@@ -184,10 +224,27 @@ def check_actions(page):
     assert page.locator("figure:visible a").get_attribute("href") == "playmat-allchara.html"
     page.locator(".controls button").first.click()
     assert page.locator("figure:visible a").get_attribute("href") == "playmat-sakuya.html"
-    page.goto(HOST + "/event-playmats.html")
+    page.locator('main a[href="event-playmats.html"]').click()
+    page.wait_for_url("**/event-playmats.html")
     assert page.locator("[data-pick]").count() == 15
+    titles = json.loads((ROOT / 'data/i18n/ja.json').read_text('utf-8'))["products"]
+    for card in page.locator(".open-card").all():
+        sku = card.get_attribute("data-code")
+        if sku in titles:
+            assert card.locator(".name").inner_text() == titles[sku]["name"]
+    assert not re.search(r"TH\d+PM", page.locator("body").inner_text())
     page.locator("[data-pick]").first.click()
     assert page.locator("[data-pick]").first.get_attribute("aria-pressed") == "true"
+    page.locator("#show-selection").click()
+    assert page.locator("[data-pick]:visible").count() == 1
+    page.locator("#all-tab").click()
+    # A missing image should identify the design by name, then allow a retry.
+    first = page.locator("[data-pick]").first.get_attribute("data-pick")
+    page.route(f"**/images/items/{first}.png", lambda route: route.abort(), times=1)
+    page.locator("#export-catalog").click()
+    page.wait_for_function("document.querySelector('#export-status').textContent.includes('読み込めません')")
+    error = page.locator("#export-status").inner_text()
+    assert first not in error and page.locator(".open-card .name").first.inner_text() in error
     page.locator("#export-catalog").click()
     page.wait_for_function("document.querySelector('#export-preview').naturalWidth > 0", timeout=30000)
     assert "noindex" in (ROOT / "yukkuri-yacht.html").read_text("utf-8")

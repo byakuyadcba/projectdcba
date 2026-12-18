@@ -19,17 +19,17 @@
     trackExport('event_catalog_export_download', { item_count: products.length });
   });
 
-  function loadImage(code) {
+  function loadImage({ code, name }) {
     return new Promise((resolve, reject) => {
       const image = new Image();
       const timeout = setTimeout(() => {
         image.src = '';
-        reject(new Error(`${code}の画像読み込みがタイムアウトしました。`));
+        reject(new Error(`「${name}」の画像を時間内に読み込めませんでした。`));
       }, 30000);
       image.onload = () => { clearTimeout(timeout); resolve(image); };
       image.onerror = () => {
         clearTimeout(timeout);
-        reject(new Error(`${code}の画像を読み込めませんでした。`));
+        reject(new Error(`「${name}」の画像を読み込めませんでした。`));
       };
       image.src = `images/items/${code}.png`;
     });
@@ -131,7 +131,7 @@
       for (let index = 0; index < products.length; index++) {
         const product = products[index];
         status.textContent = `画像を生成しています… ${index + 1} / ${products.length}`;
-        const image = await loadImage(product.code);
+        const image = await loadImage(product);
         const x = margin + (index % columns) * (cardWidth + gap);
         const y = gridTop + Math.floor(index / columns) * (cardHeight + rowGap);
         // TH66PMの元画像末尾に含まれる細いグレー線だけを、印刷用出力では除外する。
