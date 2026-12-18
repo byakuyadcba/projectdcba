@@ -29,7 +29,9 @@ python scripts/build-site.py --check
 
 ## 販売先と計測
 
-サークル紹介と購入ガイドの委託先一覧は `scripts/build-site.py` の `RETAILERS` から共通生成します。委託先の変更時は各言語の店名、`analytics.js` のリンク判定、`scripts/test-catalog.py` の照合先も更新します。作品詳細からは同じ柄を確認した商品ページと、委託先全体を探せる `shopping.html#retailers` に案内します。
+トップのお知らせは各言語の `newsItems` に同じ日付（YYYY-MM-DD）で追加します。サークル紹介では `SOCIAL` の各アカウントとBOOTHを紹介し、リンクの説明は各言語の `channels` に記載します。日本語版では委託先や作家、共作先に表示時に「様」を付けます。商品データは敬称なしで登録します。
+
+購入ガイドの委託先一覧は `scripts/build-site.py` の `RETAILERS` から生成します。委託先の変更時は各言語の店名、`analytics.js` のリンク判定、`scripts/test-catalog.py` の照合先も更新します。作品詳細からは同じ柄を確認した商品ページと、委託先全体を探せる `shopping.html#retailers` に案内します。
 
 2026-12-18に初回6柄の店舗IDを照合。BOOTHでは日本語はサークルのショップ、英語は `/en/items/`、繁体字は `/zh-tw/items/` を使用します。AKIBA-HOBBYでは日本語は `/products/`、英語は `/en/products/`、繁体字は `/zh-hant/products/` を使用します。価格や在庫は各店舗でご確認ください。
 

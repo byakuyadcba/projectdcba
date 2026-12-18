@@ -61,9 +61,19 @@ def check_pages(page):
                 assert page.locator('main a[href$="event-playmats.html"]').count() == 1
             assert page.locator('#main-nav > *').count() == 3
             assert page.locator('header a[href="about.html"]').count() == (0 if name == "about.html" else 1)
-            assert page.locator('footer a').count() == 3
+            assert page.locator('footer a').count() == (0 if name == 'about.html' else 3)
             assert page.locator('.langs a').count() == 2
-            if name in ("about.html", "shopping.html"):
+            if name == "index.html":
+                dates = page.eval_on_selector_all(".news time", "els=>els.map(e=>e.dateTime)")
+                assert dates == sorted(dates, reverse=True) and "2026-12-18" in dates
+            if name == "about.html":
+                assert page.locator(".timeline dt").count() == 6
+                assert page.locator("#retailers, .choices").count() == 0
+                assert page.eval_on_selector_all(".channels a", "els=>els.map(e=>e.href.split('?')[0])") == [
+                    "https://x.com/project_DCBA", "https://www.pixiv.net/users/7646633",
+                    "https://www.instagram.com/project_dcba", "https://p-dcba.booth.pm/items"]
+                assert page.locator(".channels a small").count() == 4
+            if name == "shopping.html":
                 expected_partners = {
                     "akbh": f"https://shop.akbh.jp/{prefix}collections/vendors?q=Project-D.C.B.A",
                     "akibao": "https://www.akibaoo.com/GoodsList.jsp?category_id=&keyword=Project-D.C.B.A",
@@ -72,16 +82,12 @@ def check_pages(page):
                 }
                 assert page.eval_on_selector_all("#retailers a",
                     "els=>Object.fromEntries(els.map(e=>[e.dataset.shop,e.href]))") == expected_partners
-                if name == "shopping.html":
-                    order = ["domestic", "events", "overseas"] if lang == "ja" else ["overseas", "domestic", "events"]
-                    assert page.eval_on_selector_all(".choices a", "els=>els.map(e=>e.hash.slice(1))") == order
-                    assert page.eval_on_selector_all(".route", "els=>els.map(e=>e.id)") == order
-                    assert page.locator('#events a[href$="event-playmats.html"]').count() == 1
-                    assert page.locator('#domestic a[data-shop="booth"]').count() == 1
-                    assert page.locator('#overseas a[data-shop]').count() == 2
-                else:
-                    assert page.locator('.timeline dt').count() == 6
-                    assert page.locator('.choices').count() == 0
+                order = ["domestic", "events", "overseas"] if lang == "ja" else ["overseas", "domestic", "events"]
+                assert page.eval_on_selector_all(".choices a", "els=>els.map(e=>e.hash.slice(1))") == order
+                assert page.eval_on_selector_all(".route", "els=>els.map(e=>e.id)") == order
+                assert page.locator('#events a[href$="event-playmats.html"]').count() == 1
+                assert page.locator('#domestic a[data-shop="booth"]').count() == 1
+                assert page.locator('#overseas a[data-shop]').count() == 2
             for code, dest in LANGS.items():
                 if code != lang:
                     assert page.locator(f'a[data-lang="{code}"]').evaluate("a=>a.href") == HOST + "/" + dest + name
@@ -98,6 +104,9 @@ def check_pages(page):
                 assert page.evaluate("document.documentElement.scrollWidth") <= width, (name, lang, width)
                 page.wait_for_function("() => document.querySelector('.menu-toggle').hidden === (innerWidth > 820)")
                 assert page.locator('#main-nav').is_visible() == (width > 820)
+                for link in page.locator(".channels a, .foot a").all():
+                    box = link.bounding_box()
+                    assert min(box["width"], box["height"]) >= 44
                 assert page.locator('header').bounding_box()["height"] < 92, (name, lang, width)
             if name == "playmats.html":
                 assert page.locator("article").count() == len(PRODUCTS)
@@ -110,13 +119,20 @@ def check_pages(page):
                 p = next(row for row in PRODUCTS if name == f"playmat-{row['slug']}.html")
                 assert page.locator("body").get_attribute("data-product") == p["sku"]
                 assert page.locator(".detail img").get_attribute("src").endswith(p["sku"] + ".png")
-                assert p["artist"] in page.locator(".detail").inner_text()
+                for key in ("artist", "collab"):
+                    if key in p:
+                        credit = p[key] + ("様" if lang == "ja" else "")
+                        assert credit in page.locator(".detail dd").all_inner_texts()
                 assert f'{p["width"]} × 300 mm' in page.locator("dl").inner_text()
                 assert page.locator(".purchase .shops small").count() == 2
             if name.startswith("playmat"):
                 order = ["booth", "akbh"] if lang == "ja" else ["akbh", "booth"]
                 assert page.eval_on_selector_all(".shops a", "els=>els.map(e=>e.dataset.shop)") == (
                     order * (len(PRODUCTS) if name == "playmats.html" else 1))
+            if lang == "ja":
+                for shop in ("AKIBA-HOBBY", "あきばお～こく", "グレップ", "メロンブックス"):
+                    assert shop not in copy.replace(shop + "様", ""), (name, shop)
+                assert "様様" not in copy and "らぴぃすさん" not in copy
             # Exercise all shop anchors without ever navigating to an external site.
             results = page.evaluate("""() => {
               window.addEventListener('click', e => e.preventDefault());

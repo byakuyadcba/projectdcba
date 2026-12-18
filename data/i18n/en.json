@@ -78,6 +78,19 @@
   "otherShops": "Browse other retailers",
   "boothHint": "Proxy via Buyee",
   "akbhHint": "Direct shipping",
+  "news": "News",
+  "newsItems": {
+    "2026-12-18": "Our redesigned website is now available in English and Traditional Chinese, with a guide to ordering online and buying at events.",
+    "2026-12-07": "We added a link to our pixiv gallery.",
+    "2026-10-09": "We published a playmat lineup for visitors to our convention table."
+  },
+  "follow": "Follow the circle",
+  "channels": {
+    "X": "New releases and events",
+    "pixiv": "Artwork gallery",
+    "Instagram": "Merchandise photos",
+    "BOOTH": "Our online shop"
+  },
   "products": {
     "TH56PM": {
       "name": "Sakuya Izayoi",

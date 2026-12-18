@@ -94,10 +94,17 @@ main { padding-bottom: clamp(3rem, 7vw, 7rem) }
 .home-info h2 { font-size: clamp(1.4rem, 2.15vw, 1.85rem) }
 .home-info p { margin: 1rem 0; color: var(--muted) }
 .home-info .textlink { margin-top: auto }
+.news { margin-top: clamp(2rem, 5vw, 4rem); padding-bottom: 0 }
+.news ul { margin: 0; padding: 0; list-style: none }
+.news li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: .9rem 0 }
+.news li:first-child { padding-top: 0 }
+.news li + li { border-top: 1px solid var(--line) }
+.news time { font-size: .92rem; font-variant-numeric: tabular-nums; color: var(--muted) }
+.news li:first-child time { color: var(--accent); font-weight: 600 }
 .heading { padding: 4rem 0 2.5rem }
 .heading.collection { padding: 2.6rem 0 .6rem }
 .collection > p:not(.kicker) { margin-top: .85rem }
-.heading > .textlink, .notes .textlink, .guide-link { margin-top: 1rem }
+.heading > .textlink, .notes .textlink { margin-top: 1rem }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3.4rem 2rem; margin: 1.8rem 0 }
 .grid article { position: relative; scroll-margin: 1.5rem }
 #hifuu { scroll-margin: 1.5rem }
@@ -148,6 +155,7 @@ dl div:last-child { border-bottom: 1px solid var(--line) }
 .notes .actions { margin-top: 0 }
 footer { background: var(--ink); color: white; padding: 2.5rem 0 }
 .foot, .foot div { flex-wrap: wrap; gap: 1rem 1.5rem; font-size: .92rem }
+.foot a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-size: 1.05rem; font-weight: 600 }
 footer a:hover { color: #ffb3a9 }
 dialog { background: transparent; border: 0; padding: 0; width: min(96vw, 1200px); max-width: none; max-height: 98dvh }
 dialog::backdrop { background: #090c17ec }
@@ -200,7 +208,8 @@ body:has(dialog[open]) { overflow: hidden }
   .actions { gap: .85rem 1rem }
   .button { padding: .88rem 1rem }
   .foot { align-items: flex-start; flex-direction: column }
-  .foot div { gap: .75rem 1rem; font-size: .85rem }
+  .foot div { gap: .75rem 1rem }
+  .news li { grid-template-columns: 1fr; gap: .1rem }
   .foot small { order: 2 }
 }
 @media (max-width: 420px) {
@@ -231,10 +240,10 @@ body:has(dialog[open]) { overflow: hidden }
 .byline strong { display: block; color: var(--ink); font-size: 1rem }
 .story img { box-shadow: 0 16px 34px -20px #162137aa }
 .story .caption { padding-right: 0 }
+.timeline { padding-bottom: 0 }
 .timeline dl { margin: 0; font-size: 1rem }
 .timeline dl div { grid-template-columns: 8rem 1fr; padding: 1rem 0 }
 .timeline dt { color: var(--accent); font-weight: 600 }
-.timeline + .partners { border-top: 1px solid var(--line); padding-top: 2.5rem }
 .guide-heading { padding: 3rem 0 0 }
 .choices { margin-top: 2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem }
 .choices a { display: flex; align-items: center; gap: .8rem; padding: 1.1rem; background: #f0eee9; font-weight: 650; height: 100%; line-height: 1.4; border-radius: 5px }
@@ -250,15 +259,20 @@ body:has(dialog[open]) { overflow: hidden }
 .direct-shop { grid-template-columns: 1fr auto; margin: 1.35rem 0 2rem; border-left: 3px solid var(--accent); padding-left: 1.4rem }
 .direct-shop h3 { margin: 0 0 .25rem; font-size: 1.15rem }
 .direct-shop .note { margin: .35rem 0 0 }
-.partners { scroll-margin-top: 1rem }
-.partners h2 { font-family: inherit; font-size: 1.25rem }
-.partners ul { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin: 1rem 0 0; padding: 0; list-style: none; gap: .85rem }
-.partners a { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: .5rem; border: 1px solid var(--line); border-radius: 5px; background: white; padding: 1.05rem; font-weight: 650; line-height: 1.5 }
-.partners a:hover { border-color: currentColor }
-.partners small { display: block; color: var(--muted); font-size: .83rem; font-weight: 400; margin-top: .2rem }
-.partners svg { color: var(--accent) }
+.directory { scroll-margin-top: 1rem }
+#retailers h2 { font-family: inherit; font-size: 1.25rem }
+.directory ul { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin: 1rem 0 0; padding: 0; list-style: none; gap: .85rem }
+.directory a { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: .5rem; border: 1px solid var(--line); border-radius: 5px; background: white; padding: 1.05rem; font-weight: 650; line-height: 1.5 }
+.directory a:hover { border-color: currentColor }
+.directory small { display: block; color: var(--muted); font-size: .83rem; font-weight: 400; margin-top: .2rem }
+.directory svg { color: var(--accent) }
+.channels { border-top: 1px solid var(--line); padding: clamp(2rem, 4vw, 3.5rem) 0 }
+.channels ul { margin-top: 1.45rem }
+.channels a { font-size: 1.25rem; padding: 1.3rem; border-radius: 5px }
+.channels a:hover { background: #fff8f4 }
+.channels small { font-size: .94rem }
 @media (max-width: 1080px) {
-  .partners ul { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .directory ul { grid-template-columns: repeat(2, minmax(0,1fr)) }
   .choices { gap: .65rem }
   .choices a { padding: .9rem; gap: .6rem; font-size: .92rem }
 }
@@ -276,7 +290,11 @@ body:has(dialog[open]) { overflow: hidden }
   .guide-heading { padding-top: 2rem }
   .direct-shop { padding-left: 1rem; justify-items: start }
   .timeline dl div { grid-template-columns: 1fr; gap: .25rem; padding: .75rem 0 }
-  .partners ul { grid-template-columns: 1fr; gap: .55rem }
-  .partners a { padding: .8rem 1rem }
-  .partners small { margin: 0 }
+  .directory ul { grid-template-columns: 1fr; gap: .55rem }
+  .directory a { padding: .8rem 1rem }
+  .directory small { margin: 0 }
+  .channels ul { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem }
+  .channels a { position: relative; padding: .95rem .8rem; font-size: 1.1rem; align-items: flex-start }
+  .channels svg { position: absolute; right: .6rem; top: 1.25rem; width: .85rem; height: .85rem }
+  .channels small { margin-top: .4rem; font-size: .88rem }
 }

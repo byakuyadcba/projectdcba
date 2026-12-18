@@ -108,6 +108,10 @@ def retailer_url(lang, key):
     return RETAILERS[key].format(prefix=LANGS[lang][0])
 
 
+def credited(lang, name):
+    return name + ("様" if lang == "ja" else "")
+
+
 def shop(lang, key, track, position, p=None, style="", hint=""):
     """BOOTH calls Traditional Chinese zh-tw, AKIBA-HOBBY calls it zh-hant."""
     if key == "booth":
@@ -119,7 +123,7 @@ def shop(lang, key, track, position, p=None, style="", hint=""):
                 href = f"https://booth.pm/{locale}/items"
             href += "/" + p["booth"]
     else:
-        label = "AKIBA-HOBBY"
+        label = credited(lang, "AKIBA-HOBBY")
         href = "https://shop.akbh.jp/" + LANGS[lang][0]
         href = href + "products/" + p["akbh"] if p else retailer_url(lang, key)
     sku = p["sku"] if p else "none"
@@ -190,8 +194,11 @@ class Site:
             else:
                 href = target + "#" + product["slug"] if product and key == "catalog" else target
                 links += f'<a href="{href}">{t[key]}</a>'
-        social = " ".join(f'<a href="{href}" rel="me" data-track="nav_{name.lower()}">{name}{OUT}</a>'
-                          for name, href in SOCIAL.items())
+        social = ""
+        if file != "about.html":
+            links_out = " ".join(f'<a href="{href}" rel="me" data-track="nav_{name.lower()}">{name}{OUT}</a>'
+                                 for name, href in SOCIAL.items())
+            social = f'\n      <div>{links_out}</div>'
         aliases = ["Project-DCBA", "Project DCBA", "project-dcba", "project-D.C.B.A"]
         schema = {"@context": "https://schema.org", "@graph": [
             {"@type": "WebSite", "@id": BASE + "#website", "url": BASE, "name": BRAND,
@@ -239,8 +246,7 @@ class Site:
 {body}
   </main>
   <footer><div class="wrap">
-    <div class="foot"><small>© {BRAND}</small>
-      <div>{social}</div>
+    <div class="foot"><small>© {BRAND}</small>{social}
     </div>
   </div></footer>{self.viewer() if product or file == 'playmats.html' else ''}
 </body>
@@ -249,6 +255,8 @@ class Site:
 
     def home(self):
         t = self.t
+        news = "".join(f'<li><time datetime="{date}">{date.replace("-", ".")}</time><p>{message}</p></li>'
+                       for date, message in sorted(t["newsItems"].items(), reverse=True))
         slides = ""
         for i, sku in enumerate(FEATURED):
             p = self.products[sku]
@@ -284,7 +292,11 @@ class Site:
         <p>{t['profile']}</p>
         <a class="textlink" href="about.html" data-track="home_about_link">{t['about']}{ARROW}</a>
       </section>
-    </div>'''
+    </div>
+    <section class="profile news">
+      <h2>{t["news"]}</h2>
+      <ul>{news}</ul>
+    </section>'''
         return self.layout("index.html", t["circle"] + " · " + t["catalog"], t["intro"], body)
 
     def listing(self):
@@ -322,9 +334,9 @@ class Site:
         t, sku = self.t, p["sku"]
         word = self.words[sku]
         title = word["name"] + " " + t["product"]
-        rows = [("size", size(p)), ("artist", escape(p["artist"]))]
+        rows = [("size", size(p)), ("artist", credited(self.lang, escape(p["artist"])))]
         if "collab" in p:
-            rows.append(("collab", escape(p["collab"])))
+            rows.append(("collab", credited(self.lang, escape(p["collab"]))))
         rows.append(("material", t[p["material"]]))
         if self.lang != "ja":
             jp = self.ja["products"][sku]["name"]
@@ -353,7 +365,7 @@ class Site:
     </article>'''
         return self.layout(detail(p), title + " | " + t["series"], title + " · " + size(p) + " · " + word["description"], body, p)
 
-    def partners(self, source):
+    def partners(self):
         t = self.t
         entries = ""
         for key in RETAILERS:
@@ -362,15 +374,20 @@ class Site:
             if key != "akbh" and self.lang != "ja":
                 sub += " · 日本語"
             entries += f'''<li><a href="{escape(href)}" data-shop="{key}" data-product="none"
-            data-track="{source}_{key}" data-track-position="retailer_list">
-            <span>{t[key]}<small>{sub}</small></span>{OUT}</a></li>'''
-        return f'''<section class="partners" id="retailers">
+            data-track="guide_{key}" data-track-position="retailer_list">
+            <span>{credited(self.lang, t[key])}<small>{sub}</small></span>{OUT}</a></li>'''
+        return f'''<section class="directory" id="retailers">
           <h2>{t["partners"]}</h2>
           <ul>{entries}</ul><p class="note">{t["partnerNote"]}</p>
         </section>'''
 
     def about(self):
         t = self.t
+        channels = "".join(
+            f'<li><a href="{href}" rel="me" data-track="about_{name.lower()}">'
+            f'<span>{name}<small>{t["channels"][name]}</small></span>{OUT}</a></li>'
+            for name, href in SOCIAL.items())
+        store = shop(self.lang, "booth", "about_booth", "about", hint=t["channels"]["BOOTH"])
         milestones = [(t["start"], "first"), (t["cards"], "sleeves"), ("2018", "artbook"),
                       ("2021", "ten"), ("2025", "mobile"), ("2026", "languages")]
         history = "".join(f"<div><dt>{year}</dt><dd>{t[key]}</dd></div>" for year, key in milestones)
@@ -385,12 +402,14 @@ class Site:
         <span class="caption"><b>{self.words['TH54PM']['name']}{ARROW}</b></span></a>
       </figure>
     </section>
+    <section class="directory channels">
+      <h2>{t["follow"]}</h2>
+      <ul>{channels}<li>{store}</li></ul>
+    </section>
     <section class="profile timeline">
       <div><p class="kicker">History</p><h2>{t['history']}</h2></div>
       <dl>{history}</dl>
-    </section>
-    {self.partners("about")}
-    <a class="textlink guide-link" href="shopping.html">{t['guide']}{ARROW}</a>'''
+    </section>'''
         return self.layout("about.html", t["aboutTitle"], t["aboutIntro"], body, cover=artwork)
 
     def routes(self):
@@ -412,7 +431,7 @@ class Site:
         <p class="note">{t['pack']}</p></div>
         {shop(self.lang, 'booth', 'guide_domestic_booth', 'domestic', style='button primary')}
       </div>
-      {self.partners("guide")}
+      {self.partners()}
     </section>'''
         events = f'''<section class="route events" id="events">
       <h2>{t['events']}</h2>
@@ -424,7 +443,7 @@ class Site:
       </div>
     </section>'''
         methods = ""
-        for key, store, name in [("direct", "akbh", "AKIBA-HOBBY"), ("proxy", "booth", "BOOTH × Buyee")]:
+        for key, store, name in [("direct", "akbh", credited(self.lang, t["akbh"])), ("proxy", "booth", "BOOTH × Buyee")]:
             methods += f'''<section>
           <p class="kicker">{name}</p>
           <h3>{t[key]}</h3><p>{t[key+"Text"]}</p>

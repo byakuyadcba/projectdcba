@@ -65,7 +65,7 @@ gtag('config','G-6TH5Z74SLX');
 <div id="export-result" hidden><a class="export-download" id="export-download">PNGを保存</a><img id="export-preview" alt="生成した全プレイマットのお品書き"><p class="export-help">保存できない場合は、画像を長押しして保存してください。印刷時はA4・縦向きを指定してください。</p></div>
 </section></footer>
 <div class="selection-bar"><div class="bar-inner"><div class="bar-caption" aria-live="polite">選んだ柄 <span id="bar-count">0</span> 点<small>気になる絵柄をまとめて、スタッフへ。</small></div><button class="show-selection" id="show-selection" disabled>選んだ柄を見せる</button></div></div>
-<dialog id="viewer" aria-labelledby="modal-title"><div class="modal-top"><span>PLAYMAT / 絵柄の拡大</span><button class="close" id="close" aria-label="拡大を閉じる">×</button></div><div class="art-stage"><img id="modal-image" alt=""></div><div class="modal-info"><div class="modal-heading"><span class="order-number" id="modal-number"></span><h2 id="modal-title"></h2></div><span class="consignment" id="modal-consignment" hidden>Omni-tell委託</span><p class="order-hint">この画面をスタッフにお見せください。<br>頒布状況・価格は売り場でご確認ください。<br>売り切れの際はご容赦ください。</p></div><div class="modal-actions"><button class="modal-pick" id="modal-pick" aria-pressed="false">＋ この柄を選ぶ</button><div class="modal-navigation"><button id="previous" aria-label="前の絵柄">← 前の柄</button><span class="position" id="position"></span><button id="next" aria-label="次の絵柄">次の柄 →</button></div><a class="booth" id="booth" target="_blank" rel="noopener noreferrer">BOOTHで見る ↗</a></div></dialog>
+<dialog id="viewer" aria-labelledby="modal-title"><div class="modal-top"><span>PLAYMAT / 絵柄の拡大</span><button class="close" id="close" aria-label="拡大を閉じる">×</button></div><div class="art-stage"><img id="modal-image" alt=""></div><div class="modal-info"><div class="modal-heading"><span class="order-number" id="modal-number"></span><h2 id="modal-title"></h2></div><span class="consignment" id="modal-consignment" hidden>Omni-tell様からの委託</span><p class="order-hint">この画面をスタッフにお見せください。<br>頒布状況・価格は売り場でご確認ください。<br>売り切れの際はご容赦ください。</p></div><div class="modal-actions"><button class="modal-pick" id="modal-pick" aria-pressed="false">＋ この柄を選ぶ</button><div class="modal-navigation"><button id="previous" aria-label="前の絵柄">← 前の柄</button><span class="position" id="position"></span><button id="next" aria-label="次の絵柄">次の柄 →</button></div><a class="booth" id="booth" target="_blank" rel="noopener noreferrer">BOOTHで見る ↗</a></div></dialog>
 <script>
 // 実運用 v1.0。codeは選択の保存に使う商品ID、numberは売り場で見せる表示番号。
 // 掲載順を変更しても既存の表示番号は変えず、新しい商品に番号を追加する。
@@ -80,10 +80,10 @@ const products=[
  {code:'TH24PM',number:'08',name:'魂魄妖夢＆西行寺幽々子',booth:null,width:1000,height:608},
  {code:'TH29PM',number:'09',name:'秘封倶楽部',booth:null,width:1000,height:608},
  {code:'TH43PM',number:'10',name:'レミリア＆フランドール',booth:null,width:1000,height:608},
- {code:'TH57PM',number:'11',name:'魂魄妖夢',booth:null,consignment:'Omni-tell委託',width:1000,height:608},
- {code:'TH58PM',number:'12',name:'十六夜咲夜＆紅美鈴',booth:null,consignment:'Omni-tell委託',width:1000,height:608},
- {code:'TH59PM',number:'13',name:'プリズムリバー三姉妹',booth:null,consignment:'Omni-tell委託',width:1000,height:608},
- {code:'TH60PM',number:'14',name:'西行寺幽々子',booth:null,consignment:'Omni-tell委託',width:1000,height:608},
+ {code:'TH57PM',number:'11',name:'魂魄妖夢',booth:null,consignment:'Omni-tell様からの委託',width:1000,height:608},
+ {code:'TH58PM',number:'12',name:'十六夜咲夜＆紅美鈴',booth:null,consignment:'Omni-tell様からの委託',width:1000,height:608},
+ {code:'TH59PM',number:'13',name:'プリズムリバー三姉妹',booth:null,consignment:'Omni-tell様からの委託',width:1000,height:608},
+ {code:'TH60PM',number:'14',name:'西行寺幽々子',booth:null,consignment:'Omni-tell様からの委託',width:1000,height:608},
  {code:'TH66PM',number:'15',name:'ゆっくり霊夢＆魔理沙',booth:null,miniExt:'png',width:1000,height:597}
 ];
 const $=id=>document.getElementById(id),viewer=$('viewer');
