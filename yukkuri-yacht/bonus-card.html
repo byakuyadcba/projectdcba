@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noimageindex">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ゆっくりヨット｜両面特典カード</title>
+  <style>
+    @page { size: 97mm 61mm; margin: 0; }
+    /* White, hair, ribbon shadow and frill shadow sampled from the supplied Reimu art. */
+    :root { --paper: #fff; --ink: #414040; --red: #b72728; --line: #e1dfde; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--line); color: var(--ink); font-family: "Yu Gothic", Meiryo, sans-serif; }
+    nav { padding: 1em; text-align: center; }
+    article { position: relative; width: 97mm; height: 61mm; margin: 4mm auto; overflow: hidden;
+      print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    h1,h2,p,ol { margin: 0; }
+    .front { text-align: center; background: var(--paper); }
+    .front::before, .back::before { content: ""; position: absolute; inset: 4.5mm;
+      border: .28mm solid var(--line); border-radius: 2mm; pointer-events: none; }
+    .crest { position: relative; padding-top: 7.1mm; }
+    .english { display: flex; align-items: center; justify-content: center; gap: 2mm; color: var(--red);
+      font: bold 6.6pt/1.1 Georgia, serif; letter-spacing: .23em; }
+    .english::before,.english::after { content: ""; width: 8mm; border-top: .2mm solid var(--line); }
+    .front h1 { font-family: "HGP創英角ﾎﾟｯﾌﾟ体","Meiryo",sans-serif; font-size: 24pt; font-weight: 900;
+      line-height: 1.12; letter-spacing: -.045em; }
+    .cast { position: absolute; inset: 0; pointer-events: none; }
+    .cast img { position: absolute; height: auto; }
+    .sanae { width: 22.2mm; left: 5mm; top: 22.8mm; transform: rotate(3deg); }
+    .marisa { width: 22.8mm; left: 19.5mm; top: 21.2mm; transform: rotate(-3deg); }
+    .cirno { width: 20.6mm; right: 5.6mm; top: 22.8mm; transform: rotate(-3deg); }
+    .remilia { width: 24mm; right: 18.9mm; top: 23.7mm; transform: rotate(2deg); }
+    .reimu { width: 23.7mm; left: 36.5mm; top: 21.9mm; }
+    .greeting { position: absolute; bottom: 11.3mm; width: 100%; display: flex; align-items: center; justify-content: center; gap: 2mm;
+      color: var(--red); font: bold 8pt/1.15 "Yu Gothic",sans-serif; letter-spacing: .08em; }
+    .greeting::before,.greeting::after { content: ""; width: 5mm; border-top: .2mm solid var(--line); }
+    .credit { position: absolute; bottom: 7.1mm; width: 100%; font-size: 6.4pt; line-height: 1; }
+    .back { background: var(--paper); padding: 7mm 7mm 5.7mm; font-size: 7.4pt; line-height: 1.32; }
+    .back header { display: flex; width: 56.5mm; justify-content: space-between; align-items: baseline; margin-bottom: 1.8mm;
+      border-bottom: .55mm double var(--ink); padding-bottom: .8mm; }
+    .back h2 { font: 900 12pt/1.05 "Meiryo",sans-serif; }
+    .back header b { font-size: 7pt; letter-spacing: .05em; }
+    .play { width: 56.5mm; }
+    .play ol { padding: 0; list-style: none; }
+    .play li { position: relative; padding-left: 5.6mm; margin-bottom: 1.15mm; }
+    .play li:last-child { margin-bottom: 0; }
+    .play li b { display: block; font-size: 8pt; line-height: 1.26; }
+    .play li p { margin-top: .25mm; font-size: 7.1pt; line-height: 1.35; }
+    .die { position: absolute; top: .3mm; left: 0; width: 4mm; height: 4mm; border: .24mm solid var(--red); border-radius: .8mm; }
+    .die::before { content: ""; position: absolute; width: .8mm; height: .8mm; border-radius: 50%; background: var(--red); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    li:nth-child(2) .die::before { background: transparent; box-shadow: -.78mm -.78mm var(--red), .78mm .78mm var(--red); }
+    li:nth-child(3) .die::before { box-shadow: -.85mm -.85mm var(--red), .85mm .85mm var(--red); }
+    .scan { position: absolute; top: 7mm; right: 7mm; width: 24mm; text-align: center; }
+    .scan a { color: inherit; text-decoration: none; display: block; }
+    .scan img { width: 22mm; height: 22mm; display: block; margin: 0 auto .45mm; }
+    .scan b { display: block; font-size: 6.7pt; }
+    .scan small { display: block; font: 6.6pt/1.12 Arial,sans-serif; }
+    .bonus { display: flex; align-items: center; gap: 2mm; padding: 1mm 1.7mm; margin: 2.2mm 0 1.2mm;
+      border-block: .25mm solid var(--line); }
+    .bonus strong { flex: none; white-space: nowrap; color: var(--red); font: 900 10pt/1.1 "Meiryo",sans-serif; }
+    .bonus p { font-size: 7.1pt; line-height: 1.35; }
+    .finish { font-size: 7.1pt; text-align: center; font-weight: bold; }
+    @media print { nav { display: none; } article { margin: 0; break-inside: avoid; } article + article { break-before: page; } }
+  </style>
+</head>
+<body>
+  <nav>仕上がり91×55mm／周囲３mm塗り足し　<a href="pdf/bonus-card.pdf">両面原稿PDF</a></nav>
+  <article class="front" aria-label="表面">
+    <header class="crest"><p class="english" lang="en">YUKKURI YACHT</p><h1>ゆっくりヨット</h1></header>
+    <div class="cast">
+      <img class="sanae" src="../images/yukkuri-yacht/sanae-portrait.webp" alt="早苗">
+      <img class="cirno" src="../images/yukkuri-yacht/cirno-portrait.webp" alt="チルノ">
+      <img class="marisa" src="../images/yukkuri-yacht/marisa-portrait.webp" alt="魔理沙">
+      <img class="remilia" src="../images/yukkuri-yacht/remilia-portrait.webp" alt="レミリア">
+      <img class="reimu" src="../images/yukkuri-yacht/reimu-portrait.webp" alt="霊夢">
+    </div>
+    <p class="greeting">ゆっくり振っていってね！</p>
+    <footer class="credit">Project-D.C.B.A　／　イラスト：ちゃけ</footer>
+  </article>
+  <article class="back" aria-label="裏面">
+    <header><h2>１手番の遊び方</h2><b>１〜４人用</b></header>
+    <div class="play">
+      <ol>
+        <li><i class="die" aria-hidden="true"></i><b>５個すべて振る</b><p>ゆっくりの顔は、どのキャラも「１」。</p></li>
+        <li><i class="die" aria-hidden="true"></i><b>好きな目を残して振り直す</b><p>最大２回。前に残した目も振り直せます。</p></li>
+        <li><i class="die" aria-hidden="true"></i><b>最後の出目で空いている１欄に記録</b><p>不成立なら０点で埋め、次の人へ。</p></li>
+      </ol>
+      <div class="scan">
+        <a href="https://project-dcba.com/yukkuri-yacht.html"><img src="../images/yukkuri-yacht/guide-qr.svg" alt="ゆっくりヨット案内ページのQRコード"><b>遊び方・スマホ得点表</b><small>project-dcba.com/<br>yukkuri-yacht.html</small></a>
+      </div>
+    </div>
+    <div class="bonus"><strong>応援 ×２</strong><p>２〜６の欄は、ゆっくりがちょうど１体なら２倍！<br>０体は通常点。２体以上もケンカで通常点。</p></div>
+    <p class="finish">全員が12欄を埋めたら合計。最高点で優勝、同点は同時優勝！</p>
+  </article>
+</body>
+</html>

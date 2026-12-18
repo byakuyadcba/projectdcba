@@ -1,0 +1,184 @@
+:root {
+  --ink: #182135;
+  --muted: #536073;
+  --accent: #b63431;
+  --line: #dadbd9;
+  --paper: #fbfaf7;
+  --serif: Georgia, "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif TC", serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.85 "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  overflow-wrap: anywhere;
+}
+html:lang(zh-Hant) body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif }
+html:lang(en) body { line-height: 1.65 }
+.wrap { width: min(90%, 1240px); margin: auto }
+a, button { color: inherit; text-decoration: none; touch-action: manipulation }
+a:hover, button:hover { color: var(--accent) }
+button { background: none; font: inherit; padding: 0; cursor: pointer; border: 0 }
+:focus-visible { outline: 3px solid #1975cb; outline-offset: 4px }
+.skip { position: absolute; left: 1rem; top: -6rem; padding: .6rem; background: white; z-index: 2 }
+.skip:focus { top: 1rem }
+img { display: block; width: 100%; height: auto; border-radius: 6px }
+svg { flex: none; width: 1.1em; height: 1.1em; stroke: currentColor; stroke-width: 1.8; fill: none; vertical-align: middle }
+.mark { fill: var(--accent); stroke: none; width: 1.55em; height: 1.55em }
+h1, h2, p, figure, dd { margin: 0 }
+h1, h2 { line-height: 1.32; text-wrap: balance; font-family: var(--serif) }
+h1 { font-size: clamp(2rem, 4.1vw, 3.8rem); letter-spacing: -.035em }
+h2 { font-size: clamp(1.4rem, 2.5vw, 2.15rem) }
+p { text-wrap: pretty }
+header { border-bottom: 1px solid var(--line) }
+.bar, .brand, nav, .foot, .foot div, .actions, .button, .textlink, .back, .controls, .caption, .caption b, .meta, .grid h2 a {
+  display: flex;
+  align-items: center;
+}
+.bar, .foot, .meta, .caption, .grid h2 a { justify-content: space-between }
+.bar { gap: 1rem; min-height: 86px }
+.brand { font: bold 1.45rem Georgia, serif; letter-spacing: -.04em; gap: .42em; white-space: nowrap }
+.bar nav { gap: clamp(.85rem, 2vw, 2rem); font-weight: 600; font-size: .9rem }
+.bar nav a, .langs span { padding: .5rem 0 }
+.bar [aria-current] { color: var(--accent); box-shadow: inset 0 -2px var(--accent) }
+.bar .langs { gap: 1rem; color: var(--muted); font-size: .82rem }
+.bar nav svg, .foot svg { margin-left: .2rem; width: .9em }
+main { padding-bottom: clamp(3rem, 7vw, 7rem) }
+.kicker, .meta, .caption small, .controls, time { font: 600 .8rem/1.5 "Segoe UI", sans-serif; letter-spacing: .09em }
+.kicker { color: var(--accent); margin-bottom: 1rem; display: flex; align-items: center; gap: .8rem }
+.kicker::before { content: ""; display: block; width: 2rem; height: 2px; background: currentColor; flex: none }
+.actions { flex-wrap: wrap; gap: .85rem 1.5rem; margin-top: 1.6rem }
+.button, .textlink, .back { display: inline-flex; gap: .65em; font-size: .92rem; font-weight: 650; line-height: 1.4 }
+.button { padding: .9rem 1.25rem; justify-content: center; border-radius: 5px; border: 1px solid var(--ink) }
+.primary, .booth { background: var(--ink); color: white }
+.button:hover { background: var(--accent); border-color: var(--accent); color: white }
+.textlink { padding: .42rem 0; border-bottom: 1px solid currentColor }
+.textlink svg, .grid h2 svg, .caption svg { color: var(--accent) }
+.hero, .profile, .detail, .notes section, .methods { display: grid; gap: clamp(2rem, 5vw, 5rem) }
+.hero { grid-template-columns: 39% 1fr; align-items: center; padding: clamp(3rem, 6vw, 6rem) 0 }
+.hero h1 { font-size: min(4.55vw, 3.9rem); line-height: 1.13; letter-spacing: -.055em }
+.lead, .heading > p:not(.kicker) { font-size: clamp(1rem, 1.3vw, 1.15rem); margin-top: 1.4rem; color: var(--muted); max-width: 44em }
+.lead { max-width: 25em; text-wrap: balance }
+.show { position: relative; min-width: 0 }
+.show::before {
+  content: ""; position: absolute; z-index: -1; inset: -1rem -1rem 3.7rem 25%;
+  background: radial-gradient(#b8a99d 1px, transparent 1.1px) 0 0 / 8px 8px;
+}
+.show img, .detail img { box-shadow: 0 15px 30px -18px #16213788 }
+.caption { padding: 1.1rem 10rem 0 0; min-height: 62px; gap: .5rem; flex-wrap: wrap }
+.caption b { gap: .7rem; font-size: 1.05rem }
+.caption small, .controls, .meta, .note, dt, .back, .news time { color: var(--muted) }
+.controls { position: absolute; right: 0; bottom: 0; height: 44px; gap: .55rem; font-variant-numeric: tabular-nums }
+.controls b { color: var(--ink) }
+.controls button, dialog button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #b7bbc3; font-size: 1.1rem }
+.controls button:hover { border-color: currentColor }
+.controls button:first-child svg, .back svg { transform: rotate(180deg) }
+.profile, .notes section { grid-template-columns: 30% 1fr; border-top: 1px solid var(--line); padding: 3.5rem 0 }
+.profile .kicker { margin-bottom: .6rem }
+.news { border-top: 1px solid var(--line); padding-top: 2.5rem }
+.news h2 { margin-bottom: 1rem }
+.news p { display: flex; align-items: baseline; gap: 2rem; font-size: .95rem; padding: .45rem 0 }
+time { flex: none }
+.news a { text-decoration: underline; text-underline-offset: .22em }
+.heading { padding: 4rem 0 2.5rem }
+.heading:has(+ .toc) { padding: 2.6rem 0 1.65rem }
+.heading:has(+ .toc) > p:not(.kicker), .heading .actions { margin-top: .85rem }
+.heading > .textlink, .notes .textlink, .packing .textlink { margin-top: 1rem }
+.toc { flex-wrap: wrap; gap: .6rem 1.6rem; border-block: 1px solid var(--line); padding: 1rem 0; font-size: .9rem }
+.toc a:hover { text-decoration: underline }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3.4rem 2rem; margin: 1.8rem 0 }
+.grid article { display: flex; flex-direction: column; scroll-margin: 1.5rem }
+#hifuu { scroll-margin: 1.5rem }
+.art { display: block; position: relative; cursor: zoom-in }
+.art span { display: flex; align-items: center; position: absolute; right: .6rem; bottom: .6rem; background: #11182be6; color: white; border-radius: 4px; padding: .45rem .65rem; gap: .4rem; font-size: .8rem }
+.art:hover span { background: var(--accent) }
+.meta { margin: 1.15rem 0 .5rem; letter-spacing: .045em }
+.meta span { color: var(--accent) }
+.grid h2 { font-size: 1.45rem; margin-bottom: 1.2rem }
+.grid h2 a { gap: .7rem }
+.shops { margin-top: auto; display: flex; flex-wrap: wrap; gap: .65rem }
+.shops .button { flex: 1 1 auto; font-size: .87rem; padding: .78rem .6rem; gap: .45rem }
+.back { margin: 2.25rem 0 }
+.detail { grid-template-columns: 54% 1fr }
+.detail h1 { font-size: clamp(2rem, 3.2vw, 3rem); margin-bottom: 1.2rem }
+.detail h1 small { display: block; font: 600 1.05rem/1.6 "Segoe UI", sans-serif; color: var(--muted); margin-top: .4rem; letter-spacing: .04em }
+.detail h2, .notes h2, .packing h2 { font: 650 1.05rem/1.6 "Segoe UI", sans-serif; margin-bottom: .8rem }
+dl { margin: 1.6rem 0; font-size: .92rem }
+dl div { display: grid; grid-template-columns: 36% 1fr; gap: .5rem; padding: .6rem 0; border-top: 1px solid var(--line) }
+dl div:last-child { border-bottom: 1px solid var(--line) }
+.note { margin-top: .95rem; font-size: .85rem }
+.packing { margin-top: 3rem; border-left: 3px solid var(--accent); padding-left: 1.5rem }
+.methods { grid-template-columns: 1fr 1fr; margin-bottom: 3rem; gap: 1.5rem }
+.methods section { display: flex; flex-direction: column; align-items: flex-start; background: #f0eee9; padding: clamp(1.3rem, 3.3vw, 3rem) }
+.methods h2 { font-size: 1.7rem }
+.methods h2 + p { margin: 1rem 0 1.6rem }
+.methods .button { margin-top: auto }
+.notes section { padding: 1.8rem 0 }
+.notes .actions { margin-top: 0 }
+footer { background: var(--ink); color: white; padding: 2.5rem 0 }
+.foot, .foot div { flex-wrap: wrap; gap: 1rem 1.5rem; font-size: .92rem }
+.foot + .foot { border-top: 1px solid #ffffff33; padding-top: 1.5rem; margin-top: 1.5rem; color: #d0d5e0 }
+footer .mark { fill: #ff8b83 }
+footer a:hover { color: #ffb3a9 }
+dialog { background: transparent; border: 0; padding: 0; width: min(96vw, 130vh, 1200px); max-width: none }
+dialog::backdrop { background: #090c17ec }
+dialog button { background: white; font-size: 1.6rem; display: block; margin: .5rem .5rem .8rem auto; line-height: 1 }
+dialog img { max-height: 78vh; object-fit: contain }
+body:has(dialog[open]) { overflow: hidden }
+@media (max-width: 1080px) {
+  .bar { flex-wrap: wrap; padding: 1rem 0 .6rem; gap: .4rem }
+  .bar nav:first-of-type { order: 3; width: 100%; gap: 1.5rem }
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .detail { grid-template-columns: 48% 1fr }
+  .caption small { display: none }
+}
+@media (max-width: 820px) {
+  .hero, .detail { grid-template-columns: 1fr }
+  .hero { padding: 2.6rem 0 2rem; gap: 2.6rem }
+  .hero h1 { font-size: clamp(2.45rem, 9.9vw, 4.3rem) }
+  .lead { max-width: 36em; margin-top: 1rem }
+  .intro .actions { margin-top: 1.2rem }
+  .show::before { inset: -.65rem -.65rem 3.7rem 25% }
+  .profile, .notes section { grid-template-columns: 1fr; gap: .8rem }
+  .profile { padding: 2rem 0 }
+  .notes h2 { margin: 0 }
+  .heading { padding: 2.5rem 0 1.8rem }
+  .grid { gap: 2.4rem 1.3rem }
+  .back { margin: 1.5rem 0 }
+  .detail { gap: 1.8rem }
+  .detail .kicker { margin-bottom: .6rem }
+}
+@media (max-width: 650px) {
+  .brand { font-size: 1.2rem }
+  .bar .langs { gap: .7rem; font-size: .78rem }
+  .bar nav:first-of-type { justify-content: space-between; gap: .45rem; flex-wrap: wrap; font-size: .81rem }
+  .bar { padding-top: .8rem }
+  .grid, .methods { grid-template-columns: minmax(0,1fr) }
+  .news p { flex-direction: column; gap: .2rem }
+  .caption { padding-right: 8.5rem }
+  .caption b { font-size: .95rem; gap: .25rem }
+  .controls { gap: .25rem; letter-spacing: 0 }
+  .actions { gap: .85rem 1rem }
+  .button { padding: .88rem 1rem }
+  .foot { align-items: flex-start; flex-direction: column }
+  .foot div { gap: .75rem 1rem; font-size: .85rem }
+  .foot small { order: 2 }
+}
+@media (max-width: 420px) {
+  .bar .langs { width: 100%; justify-content: center; gap: 1.5rem }
+  .bar { justify-content: center; gap: .1rem }
+  .bar nav:first-of-type { font-size: .75rem }
+  .bar nav:first-of-type a:last-child { display: none }
+  .hero { padding-top: 1.8rem }
+  .hero h1 { font-size: 10.8vw }
+  .intro .button, .intro .textlink { font-size: .83rem }
+  .caption { padding-right: 8.2rem }
+  .controls span { font-size: .76rem }
+}
+@media (prefers-reduced-motion: no-preference) {
+  a, button, .art span { transition: color .18s, background-color .18s, border-color .18s }
+  .show figure { animation: reveal .3s ease-out }
+  @keyframes reveal { from { opacity: .55; transform: translateY(3px) } }
+}

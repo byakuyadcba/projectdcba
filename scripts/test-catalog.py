@@ -1,0 +1,145 @@
+"""Run offline against generated HTML. Requires Playwright for Python and Chrome."""
+from pathlib import Path
+from urllib.parse import urlsplit
+import json
+import xml.etree.ElementTree as ET
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+HOST = "https://project-dcba.com"
+LANGS = {"ja": "", "en": "en/", "zh-Hant": "zh-hant/"}
+PRODUCTS = json.loads((ROOT / "data/public-products.json").read_text("utf-8"))
+PAGES = ["index.html", "playmats.html", "shopping.html"] + [
+    f"playmat-{p['slug']}.html" for p in PRODUCTS
+]
+
+
+def serve(route):
+    url = urlsplit(route.request.url)
+    if url.netloc != "project-dcba.com":
+        route.abort()
+        return
+    file = (ROOT / url.path.lstrip("/")).resolve()
+    if file.is_dir():
+        file = file / "index.html"
+    assert file.is_relative_to(ROOT) and file.is_file(), file
+    route.fulfill(path=file)
+
+
+def check_pages(page):
+    sitemap = [n.text for n in ET.parse(ROOT / "sitemap.xml").iterfind(".//{*}loc")]
+    assert len(set(sitemap)) == len(sitemap) == 29
+    for lang, prefix in LANGS.items():
+        for name in PAGES:
+            path = HOST + "/" + prefix + name
+            page.goto(path)
+            expected = {code: HOST + "/" + folder + (name if name != "index.html" else "")
+                        for code, folder in LANGS.items()}
+            assert expected[lang] in sitemap
+            assert page.locator("html").get_attribute("lang") == lang
+            assert page.locator("link[rel=canonical]").get_attribute("href") == expected[lang]
+            assert page.eval_on_selector_all("link[hreflang]",
+                "els => Object.fromEntries(els.map(e => [e.hreflang, e.href]))") == expected
+            assert page.locator("h1").count() == 1
+            for code, dest in LANGS.items():
+                if code != lang:
+                    assert page.locator(f'a[data-lang="{code}"]').evaluate("a=>a.href") == HOST + "/" + dest + name
+            for href in page.eval_on_selector_all("a,script[src],img[src],link[rel=stylesheet]",
+                                                  "els=>els.map(e=>e.href || e.src)"):
+                url = urlsplit(href)
+                if url.netloc == "project-dcba.com":
+                    target = ROOT / url.path.lstrip("/")
+                    assert target.is_file() and not url.query, href
+                    if url.fragment:
+                        assert f'id="{url.fragment}"' in target.read_text("utf-8"), href
+            for width in (320, 390, 768, 1280):
+                page.set_viewport_size({"width": width, "height": 850})
+                assert page.evaluate("document.documentElement.scrollWidth") <= width, (name, lang, width)
+            if name == "playmats.html":
+                assert page.locator("article").count() == len(PRODUCTS)
+                for p in PRODUCTS:
+                    assert page.locator("#" + p["slug"] + " h2 a").get_attribute("href") == f"playmat-{p['slug']}.html"
+            if name.startswith("playmat-"):
+                p = next(row for row in PRODUCTS if name == f"playmat-{row['slug']}.html")
+                assert page.locator(".detail img").get_attribute("src").endswith(p["sku"] + ".png")
+                assert p["artist"] in page.locator(".detail").inner_text()
+                assert f'{p["width"]} × 300 mm' in page.locator("dl").inner_text()
+            # Exercise all shop anchors without ever navigating to an external site.
+            results = page.evaluate("""() => {
+              window.addEventListener('click', e => e.preventDefault());
+              return [...document.querySelectorAll('[data-shop]')].map(link => {
+                const before = dataLayer.length;
+                link.click();
+                return [link.dataset, link.href, dataLayer.slice(before).map(a=>[a[1],a[2]])];
+              })
+            }""")
+            assert len([x for x in results if x[0]["product"] != "none"]) == (
+                12 if name == "playmats.html" else 2 if name.startswith("playmat-") else 0)
+            for data, href, events in results:
+                key, sku = data["shop"], data["product"]
+                booth = key == "booth"
+                assert ("utm_campaign=hp_booth" in href) == booth
+                assert [e[0] for e in events] == ["outbound_click", "shop_click"] + (["booth_click"] if booth else [])
+                assert events[1][1] == dict(shop_id=key, product_code=sku, page_lang=lang,
+                                            link_position=data["trackPosition"])
+                if sku != "none":
+                    row = next(x for x in PRODUCTS if x["sku"] == sku)
+                    booth_base = {"ja": "p-dcba.booth.pm/", "en": "booth.pm/en/",
+                                  "zh-Hant": "booth.pm/zh-tw/"}[lang]
+                    shop_path = booth_base + "items/" if booth else "shop.akbh.jp/" + prefix + "products/"
+                    assert href.split("?")[0] == "https://" + shop_path + row[key], href
+                    if name.startswith("playmat-"):
+                        assert sku == p["sku"] and data["trackPosition"] == "product_detail"
+            assert page.evaluate("dataLayer.filter(x=>x[0]==='config').length") == 1
+    print("OK: sitemap, 27 pages, 108 viewports, product links and shop events")
+
+
+def check_actions(page):
+    page.goto(HOST + "/playmats.html#hifuu")
+    assert page.locator("#hifuu").evaluate("e=>e.parentElement.id") == "sakuya"
+    page.locator("#sakuya .art").focus()
+    page.keyboard.press("Enter")
+    assert page.locator("dialog").is_visible()
+    assert page.evaluate("dataLayer.filter(x=>x[1]==='modal_open').length") == 1
+    page.keyboard.press("Escape")
+    assert page.locator("#sakuya .art").evaluate("e=>e===document.activeElement")
+    page.locator("#sakuya h2 a").click()
+    page.wait_for_url("**/playmat-sakuya.html")
+    page.evaluate("window.addEventListener('click', e=>e.preventDefault(), {once:true})")
+    page.locator('[data-lang=en]').click()
+    assert page.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>[x[1],x[2]])") == [
+        ["language_switch", dict(page_lang="ja", target_lang="en", product_code="TH56PM")]]
+    page.locator('[data-lang=en]').click()
+    page.wait_for_url("**/en/playmat-sakuya.html")
+    page.locator(".back").click()
+    page.wait_for_url("**/en/playmats.html#sakuya")
+    page.go_back()
+    assert page.url.endswith("/en/playmat-sakuya.html")
+    page.goto(HOST + "/")
+    page.locator(".controls button").last.click()
+    assert page.locator("figure:visible a").get_attribute("href") == "playmat-allchara.html"
+    page.locator(".controls button").first.click()
+    assert page.locator("figure:visible a").get_attribute("href") == "playmat-sakuya.html"
+    page.goto(HOST + "/event-playmats.html")
+    assert page.locator("[data-pick]").count() == 15
+    page.locator("[data-pick]").first.click()
+    assert page.locator("[data-pick]").first.get_attribute("aria-pressed") == "true"
+    page.locator("#export-catalog").click()
+    page.wait_for_function("document.querySelector('#export-preview').naturalWidth > 0", timeout=30000)
+    assert "noindex" in (ROOT / "yukkuri-yacht.html").read_text("utf-8")
+    print("OK: legacy anchor, keyboard, language switching, history, slides, event selection and PNG")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome")
+        page = browser.new_page(reduced_motion="reduce", service_workers="block")
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.route("**/*", serve)
+        page.set_default_timeout(5000)
+        check_pages(page)
+        check_actions(page)
+        assert not errors, errors
+        browser.close()

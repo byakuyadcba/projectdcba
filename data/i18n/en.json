@@ -1,0 +1,80 @@
+{
+  "home": "Home",
+  "catalog": "Playmats",
+  "guide": "How to buy",
+  "nav": "Main navigation",
+  "skip": "Skip to content",
+  "about": "About us (日本語)",
+  "event": "Event lineup (日本語)",
+  "series": "Touhou Project",
+  "circle": "Touhou Project fan circle",
+  "intro": "We’re a Japanese doujin circle making Touhou Project playmats and card sleeves. Find a favorite for your next match or your everyday desk.",
+  "profile": "We started around 2009 and began making card accessories around 2011. At conventions in Japan, look for the stacks of playmats on our table. We keep older designs alongside new ones so you can browse years of Touhou art in one place.",
+  "aboutTitle": "About the circle",
+  "browse": "Browse playmats",
+  "feature": "Featured playmats",
+  "prev": "Previous work",
+  "next": "Next work",
+  "listTitle": "Touhou playmats",
+  "listIntro": "Explore six Touhou Project playmats that double as desk mats. Select a design to see the full artwork, dimensions and shops.",
+  "product": "Playmat",
+  "zoom": "Enlarge artwork",
+  "close": "Close",
+  "size": "Size",
+  "artist": "Illustration",
+  "collab": "In collaboration with",
+  "material": "Materials",
+  "polyester_rubber": "Polyester surface, rubber backing",
+  "original": "Japanese title",
+  "buy": "Check price and availability",
+  "back": "Back to playmats",
+  "sold": "If one shop is sold out, try the other listing.",
+  "pack": "Standard BOOTH orders ship folded. For a rolled mat, check the shipping option on BOOTH and ask your proxy how it repacks items before you order.",
+  "shipping": "Packing and shipping",
+  "guideTitle": "Buying from outside Japan",
+  "guideIntro": "For direct international delivery, start with AKIBA-HOBBY. To have a service buy the item in Japan for you, start on BOOTH.",
+  "direct": "Direct shipping",
+  "directText": "Choose the design at AKIBA-HOBBY and enter your destination at checkout to see shipping methods and fees. Stock and eligible destinations vary by item.",
+  "proxy": "Proxy shopping",
+  "proxyText": "Open the BOOTH item in English. If a Buyee cart appears, use it to place your order. Buyee purchases the item in Japan. Once it arrives at their warehouse, arrange international shipping with Buyee.",
+  "fees": "Shipping costs and fees",
+  "feeText": "Allow for possible domestic postage, service fees, international shipping and import charges. Check costs and whether orders can be combined with the service you choose.",
+  "other": "Forwarding and regional options",
+  "otherText": "With a forwarding service such as tenso.com, you place your own order using a Japanese warehouse address. For mainland China, check whether ANYBUY lists the item using BOOTH’s instructions.",
+  "help": "BOOTH international shopping help",
+  "inPerson": "Events and shops",
+  "stores": "Follow us on X for conventions in Japan. Before visiting a retailer such as Grep, contact the store to check the specific design is in stock.",
+  "shopNote": "Some listings are in Japanese. Match the artwork and Japanese title before ordering.",
+  "products": {
+    "TH56PM": {
+      "name": "Sakuya Izayoi",
+      "description": "The second hand stops. Knives hang in midair around Sakuya, their edges catching a flash of blue against the clockwork.",
+      "alt": "Sakuya Izayoi surrounded by knives and the face of a giant clock"
+    },
+    "TH54PM": {
+      "name": "Chibi Ensemble",
+      "description": "Reimu, Marisa and Sanae float among the stars. This collaboration with Production.NS brings together years of chibi artwork by らぴぃす for both circles.",
+      "alt": "Chibi Touhou characters scattered across a starry night sky"
+    },
+    "TH55PM": {
+      "name": "Koishi Komeiji",
+      "description": "Koishi peeks through a little arched window, a yellow bow on her hat. A closed eye hangs beside her. Black lace and blue roses give her playful expression a gothic frame.",
+      "alt": "Koishi Komeiji peeking through a window framed by lace and blue roses"
+    },
+    "TH32PM": {
+      "name": "Scarlet Devil Mansion",
+      "description": "Remilia and Flandre face off over cards in the mansion library. Sakuya watches, and a handwritten sign behind them warns against slamming the table.",
+      "alt": "Remilia and Flandre holding cards as Sakuya looks on"
+    },
+    "TH30PM": {
+      "name": "Mystic Square",
+      "description": "Yuki and Mai take center stage in this tribute to the PC-98 game Mystic Square. A trail of playing cards winds past Shinki, Alice and the other residents of Makai.",
+      "alt": "Playing cards swirling around Shinki, Yuki, Mai and Alice from Mystic Square"
+    },
+    "TH53PM": {
+      "name": "Sanae Kochiya",
+      "description": "Sanae holds her gohei against a cream backdrop. Look for the maple leaves, frog and camera tucked into this nod to Mountain of Faith.",
+      "alt": "Chibi Sanae Kochiya holding a ritual wand amid maple leaves and Japanese patterns"
+    }
+  }
+}

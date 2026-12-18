@@ -1,0 +1,63 @@
+[
+  {
+    "sku": "TH56PM",
+    "slug": "sakuya",
+    "width": 500,
+    "height": 300,
+    "material": "polyester_rubber",
+    "artist": "久蒼穹",
+    "booth": "7812334",
+    "akbh": "2100000173761"
+  },
+  {
+    "sku": "TH54PM",
+    "slug": "allchara",
+    "width": 500,
+    "height": 300,
+    "material": "polyester_rubber",
+    "artist": "らぴぃす",
+    "collab": "Production.NS",
+    "booth": "7303390",
+    "akbh": "2100000169993"
+  },
+  {
+    "sku": "TH55PM",
+    "slug": "koishi",
+    "width": 500,
+    "height": 300,
+    "material": "polyester_rubber",
+    "artist": "らぴぃす",
+    "booth": "7812241",
+    "akbh": "2100000173754"
+  },
+  {
+    "sku": "TH32PM",
+    "slug": "koumakan",
+    "width": 550,
+    "height": 300,
+    "material": "polyester_rubber",
+    "artist": "さとうきび",
+    "booth": "5786490",
+    "akbh": "2100000158645"
+  },
+  {
+    "sku": "TH30PM",
+    "slug": "kaikidan",
+    "width": 600,
+    "height": 300,
+    "material": "polyester_rubber",
+    "artist": "さとうきび",
+    "booth": "5786502",
+    "akbh": "2100000158652"
+  },
+  {
+    "sku": "TH53PM",
+    "slug": "sanae",
+    "width": 500,
+    "height": 300,
+    "material": "polyester_rubber",
+    "artist": "らぴぃす",
+    "booth": "7303179",
+    "akbh": "2100000169986"
+  }
+]

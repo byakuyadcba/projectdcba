@@ -1,30 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <url>
-    <loc>https://project-dcba.com/</loc>
-    <priority>1.0</priority>
-    <changefreq>weekly</changefreq>
-  </url>
-
-  <url>
-    <loc>https://project-dcba.com/about.html</loc>
-    <priority>0.8</priority>
-    <changefreq>monthly</changefreq>
-  </url>
-
-  <url>
-    <loc>https://project-dcba.com/playmats.html</loc>
-    <priority>0.9</priority>
-    <changefreq>weekly</changefreq>
-  </url>
-
-  <url>
-    <loc>https://project-dcba.com/playmat-koishi.html</loc>
-  </url>
-
-  <url>
-    <loc>https://project-dcba.com/event-playmats.html</loc>
-  </url>
-
+  <url><loc>https://project-dcba.com/about.html</loc></url>
+  <url><loc>https://project-dcba.com/event-playmats.html</loc></url>
+  <url><loc>https://project-dcba.com/</loc></url>
+  <url><loc>https://project-dcba.com/playmats.html</loc></url>
+  <url><loc>https://project-dcba.com/shopping.html</loc></url>
+  <url><loc>https://project-dcba.com/playmat-sakuya.html</loc></url>
+  <url><loc>https://project-dcba.com/playmat-allchara.html</loc></url>
+  <url><loc>https://project-dcba.com/playmat-koishi.html</loc></url>
+  <url><loc>https://project-dcba.com/playmat-koumakan.html</loc></url>
+  <url><loc>https://project-dcba.com/playmat-kaikidan.html</loc></url>
+  <url><loc>https://project-dcba.com/playmat-sanae.html</loc></url>
+  <url><loc>https://project-dcba.com/en/</loc></url>
+  <url><loc>https://project-dcba.com/en/playmats.html</loc></url>
+  <url><loc>https://project-dcba.com/en/shopping.html</loc></url>
+  <url><loc>https://project-dcba.com/en/playmat-sakuya.html</loc></url>
+  <url><loc>https://project-dcba.com/en/playmat-allchara.html</loc></url>
+  <url><loc>https://project-dcba.com/en/playmat-koishi.html</loc></url>
+  <url><loc>https://project-dcba.com/en/playmat-koumakan.html</loc></url>
+  <url><loc>https://project-dcba.com/en/playmat-kaikidan.html</loc></url>
+  <url><loc>https://project-dcba.com/en/playmat-sanae.html</loc></url>
+  <url><loc>https://project-dcba.com/zh-hant/</loc></url>
+  <url><loc>https://project-dcba.com/zh-hant/playmats.html</loc></url>
+  <url><loc>https://project-dcba.com/zh-hant/shopping.html</loc></url>
+  <url><loc>https://project-dcba.com/zh-hant/playmat-sakuya.html</loc></url>
+  <url><loc>https://project-dcba.com/zh-hant/playmat-allchara.html</loc></url>
+  <url><loc>https://project-dcba.com/zh-hant/playmat-koishi.html</loc></url>
+  <url><loc>https://project-dcba.com/zh-hant/playmat-koumakan.html</loc></url>
+  <url><loc>https://project-dcba.com/zh-hant/playmat-kaikidan.html</loc></url>
+  <url><loc>https://project-dcba.com/zh-hant/playmat-sanae.html</loc></url>
 </urlset>

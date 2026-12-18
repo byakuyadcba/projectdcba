@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noimageindex">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ゆっくりヨット｜切り分けて使える得点表</title>
+  <script src="rules.js" defer></script>
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9e9e9; color: #111; font-family: "Yu Gothic", Meiryo, sans-serif; }
+    nav { padding: .8em; text-align: center; }
+    main { position: relative; display: grid; grid-template-columns: repeat(2,105mm); grid-template-rows: repeat(2,148.5mm); width: 210mm; margin: 0 auto; background: white; }
+    main::before,main::after { content: ""; position: absolute; pointer-events: none; }
+    main::before { left: 50%; top: 7mm; bottom: 7mm; border-left: .2mm dashed #999; }
+    main::after { top: 50%; left: 7mm; right: 7mm; border-top: .2mm dashed #999; }
+    article { position: relative; padding: 7.2mm 8mm 6.8mm; color: #1d1d1d; }
+    article::before { content: ""; position: absolute; pointer-events: none; inset: 5mm; border: .27mm solid #555; border-radius: 2.3mm; }
+    header { position: relative; display: flex; align-items: center; justify-content: space-between;
+      min-height: 12.5mm; border-bottom: .65mm double #333; }
+    h1 { font-family: "HGP創英角ﾎﾟｯﾌﾟ体",Meiryo,sans-serif; font-size: 16pt; margin: 0; line-height: 1.18; letter-spacing: -.03em; }
+    .english { font: bold 6.8pt/1.25 Georgia,serif; letter-spacing: .17em; }
+    .portraits { display: flex; align-items: end; align-self: end; filter: grayscale(1); }
+    .portraits img { width: 12.8mm; height: 12.8mm; object-fit: contain; }
+    .portraits img:first-child { transform: rotate(-6deg); }
+    .portraits img + img { margin-left: -1.15mm; transform: rotate(6deg); }
+    p { margin: 0; }
+    .identity { display: flex; align-items: baseline; gap: 4mm; margin: 1.4mm 0 1.6mm; font-size: 8pt; }
+    .name { display: flex; align-items: baseline; gap: 2mm; flex: 1; }
+    .name::after { content: ""; flex: 1; border-bottom: .2mm solid #555; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 7.6pt; line-height: 1.27; }
+    col.role { width: 24%; } col.score { width: 18%; }
+    th,td { border: .18mm solid #777; padding: .6mm 1mm; text-align: left; }
+    thead th { font-size: 7pt; }
+    tbody tr { height: 6.3mm; }
+    tbody th { font-weight: bold; }
+    tbody tr:nth-child(7) > * { border-top: .55mm double #333; }
+    tbody td:last-child { border-left: .32mm solid #444; background: white; }
+    thead th:last-child { text-align: center; }
+    tfoot tr { height: 7.2mm; }
+    tfoot th { text-align: right; border-top: .5mm solid; } tfoot td { border-top: .5mm solid; }
+    .bonus { display: flex; align-items: center; gap: 2mm; border-block: .35mm double #444;
+      padding: 1.1mm 0; margin: 1.6mm 0 1mm; font-size: 7.6pt; line-height: 1.34; }
+    .bonus b { flex: none; font: bold 12pt/1 Georgia,serif; padding: .4mm 1.5mm; border: .24mm solid; border-radius: 1.1mm; }
+    .reminder { font-size: 7.25pt; line-height: 1.35; }
+    @media screen and (max-width:800px) {
+      main { display: block; width: min(100%, 105mm); } main::before,main::after,article~article { display: none; }
+    }
+    @media print { nav { display: none; } main { margin: 0; } article { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <nav><a href="../yukkuri-yacht.html#print">案内ページ</a>　<button onclick="print()">印刷する</button>　A4・白黒片面・原寸。中央の点線で４枚に分けられます。</nav>
+  <main>
+    <article>
+      <header>
+        <div><p class="english" lang="en">YUKKURI YACHT</p><h1>ゆっくりヨット</h1></div>
+        <div class="portraits" aria-hidden="true"></div>
+      </header>
+      <div class="identity"><b>個人得点表</b><p class="name">名前</p></div>
+      <table aria-label="12欄の得点表">
+        <colgroup><col class="role"><col><col class="score"></colgroup>
+        <thead><tr><th scope="col">得点欄</th><th scope="col">条件・得点</th><th scope="col">得点</th></tr></thead>
+        <tbody></tbody><tfoot><tr><th colspan="2" scope="row">合計点</th><td></td></tr></tfoot>
+      </table>
+      <div class="bonus"><b aria-hidden="true">×2</b><p><strong>２〜６の欄では、ゆっくりがちょうど１体なら２倍。</strong><br>記録時に０体なら通常点。２体以上もケンカで通常点。</p></div>
+      <p class="reminder">顔は１の目。１手番で空いている１欄に記入します。<br>０点も記入済み。使う前の欄は空けておいてください。</p>
+    </article>
+  </main>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const sheet = document.querySelector('article');
+      const rows = sheet.querySelector('tbody');
+      Yacht.names.forEach((name, index) => {
+        const row = rows.insertRow();
+        const role = document.createElement('th');
+        role.scope = 'row';
+        role.textContent = name;
+        row.append(role);
+        row.insertCell().textContent = Yacht.conditions[index];
+        row.insertCell();
+      });
+      const pairs = [['reimu','marisa'], ['sanae','cirno'], ['remilia','reimu'], ['marisa','sanae']];
+      const cards = pairs.map((pair, i) => {
+        const card = i === 0 ? sheet : sheet.cloneNode(true);
+        const portraits = pair.map(character => {
+          const img = document.createElement('img');
+          img.src = '../images/yukkuri-yacht/' + character + '-portrait.webp';
+          img.alt = '';
+          return img;
+        });
+        card.querySelector('.portraits').replaceChildren(...portraits);
+        return card;
+      });
+      sheet.parentElement.replaceChildren(...cards);
+    });
+  </script>
+</body>
+</html>
