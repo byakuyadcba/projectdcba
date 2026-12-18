@@ -28,10 +28,33 @@ def serve(route):
     route.fulfill(path=file)
 
 
+def check_packing(page, lang, name):
+    listing = name == "playmats.html"
+    selector = {"playmats.html": ".grid article details.quick-buy", "shopping.html": "#domestic"}.get(name, ".purchase")
+    sections = page.locator(selector).all()
+    assert len(sections) == (len(PRODUCTS) if listing else 1)
+    for section in sections:
+        if listing:
+            section.locator(":scope > summary").click()
+        panel = section.locator("details.packing")
+        link = panel.locator('a[data-track="booth_shipping_option"]')
+        assert not link.is_visible()
+        assert re.search({"ja": "折", "en": "fold", "zh-Hant": "[折摺]"}[lang], section.inner_text(), re.I)
+        panel.locator(":scope > summary").click()
+        assert link.is_visible()
+        text = panel.inner_text()
+        assert all(value in text for value in ("100", "740", "3,840")), (lang, name, text)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (lang, name)
+        panel.locator(":scope > summary").click()
+        if listing:
+            section.locator(":scope > summary").click()
+
+
 def check_pages(page):
     sitemap = [n.text for n in ET.parse(ROOT / "sitemap.xml").iterfind(".//{*}loc")]
     assert len(set(sitemap)) == len(sitemap) == 31
     for lang, prefix in LANGS.items():
+        credits = {f"playmat-{p['slug']}.html": p["artist"] + ("様" if lang == "ja" else "") for p in PRODUCTS}
         for name in PAGES:
             path = HOST + "/" + prefix + name
             page.goto(path)
@@ -68,6 +91,9 @@ def check_pages(page):
             assert page.locator('footer a').count() == (0 if name == 'about.html' else 3)
             assert page.locator('.langs a').count() == 2
             if name == "index.html":
+                for slide in page.locator(".show figure").all():
+                    href = slide.locator("a").get_attribute("href")
+                    assert credits[href] in slide.locator(".credit").inner_text()
                 online = "domestic" if lang == "ja" else "overseas"
                 assert page.eval_on_selector_all(".home-info .actions a", "els=>els.map(e=>e.href)") == [
                     HOST + "/event-playmats.html", HOST + "/" + prefix + "shopping.html#" + online]
@@ -82,7 +108,7 @@ def check_pages(page):
                 assert page.locator(".channels a small").count() == 4
             if name == "shopping.html":
                 expected_partners = {
-                    "akbh": f"https://shop.akbh.jp/{prefix}collections/vendors?q=Project-D.C.B.A",
+                    "akbh": f"https://shop.akbh.jp/{prefix}collections/vendors?filter.v.availability=1&q=Project-D.C.B.A",
                     "akibao": "https://www.akibaoo.com/GoodsList.jsp?category_id=&keyword=Project-D.C.B.A",
                     "grep": "https://www.grep-tsuhan.net/?gid=3045437&mode=grp",
                     "melonbooks": "https://www.melonbooks.co.jp/circle/index.php?circle_id=24737",
@@ -95,6 +121,8 @@ def check_pages(page):
                 assert page.locator('#events a[href$="event-playmats.html"]').count() == 1
                 assert page.locator('#domestic a[data-shop="booth"]').count() == 1
                 assert page.locator('#overseas a[data-shop]').count() == 2
+                assert page.locator('#overseas a[data-shop="akbh"]').get_attribute("href") == expected_partners["akbh"]
+                assert page.locator('#overseas a[href*="/items/5452065"]').count() == 0
             for code, dest in LANGS.items():
                 if code != lang:
                     assert page.locator(f'a[data-lang="{code}"]').evaluate("a=>a.href") == HOST + "/" + dest + name
@@ -115,13 +143,27 @@ def check_pages(page):
                     box = link.bounding_box()
                     assert min(box["width"], box["height"]) >= 44
                 assert page.locator('header').bounding_box()["height"] < 92, (name, lang, width)
+                if width == 320 and (name.startswith("playmat") or name == "shopping.html"):
+                    check_packing(page, lang, name)
+                    if name == "shopping.html":
+                        page.locator('#overseas a[href="#booth-rolled"]').click()
+                        page.locator("#domestic .packing .cost").wait_for(state="visible")
             if name == "playmats.html":
                 assert page.locator("article").count() == len(PRODUCTS)
                 assert str(len(PRODUCTS)) in page.locator(".collection p").inner_text()
                 assert page.locator(".quick-buy a:visible").count() == 0
                 for p in PRODUCTS:
-                    assert page.locator("#" + p["slug"] + " h2 a").get_attribute("href") == f"playmat-{p['slug']}.html"
-                    assert page.locator("#" + p["slug"] + " .meta").inner_text() == f'{p["width"]} × 300 mm'
+                    card = page.locator(".grid article#" + p["slug"])
+                    href = f"playmat-{p['slug']}.html"
+                    assert card.locator("h2 a").get_attribute("href") == href
+                    assert credits[href] in card.locator(".credit").inner_text()
+                    assert card.locator(".meta").inner_text() == f'{p["width"]} × 300 mm'
+                more = page.locator(".grid ~ .more-designs")
+                assert more.locator("a[data-zoom]").count() == 3
+                for sku in ("TH42PM", "TH29PM", "TH24PM"):
+                    assert more.locator(f'a[data-zoom][href$="/{sku}.png"] img[src$="/{sku}_mini.jpg"]').count() == 1
+                booth = more.locator('a[data-shop="booth"][data-product="none"]')
+                assert booth.evaluate("a=>a.href.split('?')[0]") == "https://p-dcba.booth.pm/items"
             if name.startswith("playmat-"):
                 p = next(row for row in PRODUCTS if name == f"playmat-{row['slug']}.html")
                 assert page.locator("body").get_attribute("data-product") == p["sku"]
@@ -132,6 +174,12 @@ def check_pages(page):
                         assert credit in page.locator(".detail dd").all_inner_texts()
                 assert f'{p["width"]} × 300 mm' in page.locator("dl").inner_text()
                 assert page.locator(".purchase .shops small").count() == 2
+                related = [href for href, artist in credits.items() if artist == credits[name] and href != name]
+                assert page.locator(".related").count() == int(bool(related))
+                if related:
+                    assert credits[name] in page.locator(".detail ~ .related h2").inner_text()
+                    assert page.eval_on_selector_all(".related a",
+                        "els=>els.map(a=>a.getAttribute('href')).sort()") == sorted(related[:2])
             if name.startswith("playmat"):
                 order = ["booth", "akbh"] if lang == "ja" else ["akbh", "booth"]
                 assert page.eval_on_selector_all(".shops a", "els=>els.map(e=>e.dataset.shop)") == (
@@ -140,18 +188,23 @@ def check_pages(page):
                 for shop in ("AKIBA-HOBBY", "あきばお～こく", "グレップ", "メロンブックス"):
                     assert shop not in copy.replace(shop + "様", ""), (name, shop)
                 assert "様様" not in copy and "らぴぃすさん" not in copy
-            # Exercise all shop anchors without ever navigating to an external site.
+            # Exercise shop and shipping links without navigating to an external site.
             results = page.evaluate("""() => {
               window.addEventListener('click', e => e.preventDefault());
-              return [...document.querySelectorAll('[data-shop]')].map(link => {
+              return [...document.querySelectorAll('[data-shop], [data-track="booth_shipping_option"]')].map(link => {
                 const before = dataLayer.length;
                 link.click();
                 return [link.dataset, link.href, dataLayer.slice(before).map(a=>[a[1],a[2]])];
               })
             }""")
-            assert len([x for x in results if x[0]["product"] != "none"]) == (
+            assert len([x for x in results if "shop" in x[0] and x[0]["product"] != "none"]) == (
                 12 if name == "playmats.html" else 2 if name.startswith("playmat-") else 0)
             for data, href, events in results:
+                if data["track"] == "booth_shipping_option":
+                    locale = "zh-tw" if lang == "zh-Hant" else lang
+                    assert "shop" not in data and href == f"https://booth.pm/{locale}/items/5452065"
+                    assert [e[0] for e in events] == ["outbound_click"]
+                    continue
                 key, sku = data["shop"], data["product"]
                 booth = key == "booth"
                 assert ("utm_campaign=hp_booth" in href) == booth
@@ -164,6 +217,8 @@ def check_pages(page):
                                   "zh-Hant": "booth.pm/zh-tw/"}[lang]
                     shop_path = booth_base + "items/" if booth else "shop.akbh.jp/" + prefix + "products/"
                     assert href.split("?")[0] == "https://" + shop_path + row[key], href
+                    if not booth:
+                        assert "?" not in href, href
                     if name.startswith("playmat-"):
                         assert sku == p["sku"] and data["trackPosition"] == "product_detail"
             assert page.evaluate("dataLayer.filter(x=>x[0]==='config').length") == 1
@@ -194,6 +249,12 @@ def check_mobile_menu(page):
     menu.click()
     page.locator("h1").click()
     assert not page.locator("#main-nav").is_visible()
+    page.goto(HOST + "/playmats.html")
+    preview = page.locator(".more-designs a[data-zoom]").first
+    preview.click()
+    page.wait_for_function("document.querySelector('dialog img').naturalWidth > 0")
+    assert page.locator("dialog:visible img").evaluate("img=>img.src") == preview.evaluate("a=>a.href")
+    page.keyboard.press("Escape")
     page.goto(HOST + "/en/playmat-sakuya.html")
     page.locator(".art").click()
     page.wait_for_function("document.querySelector('dialog img').naturalWidth > 0")
@@ -223,10 +284,11 @@ def check_actions(page):
     assert page.evaluate("dataLayer.filter(x=>x[1]==='modal_open').length") == 1
     page.keyboard.press("Escape")
     assert page.locator("#sakuya .zoom").evaluate("e=>e===document.activeElement")
-    page.locator("#sakuya summary").click()
+    quick_buy = page.locator("#sakuya .quick-buy > summary")
+    quick_buy.click()
     assert page.locator("#sakuya .shops a:visible").count() == 2
     assert page.locator(".quick-buy a:visible").count() == 2
-    page.locator("#sakuya summary").click()
+    quick_buy.click()
     # The stretched title link covers the thumbnail except for the zoom control.
     box = page.locator("#sakuya img").bounding_box()
     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)

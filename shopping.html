@@ -48,14 +48,24 @@
       <h2>国内通販・取扱店</h2>
       <div class="direct-shop">
         <div><h3>サークル直販</h3><p>プレイマットやカードスリーブなどを頒布しています。価格や在庫は各作品のページでご確認ください。</p>
-        <p class="note">BOOTHでは通常、プレイマットを折りたたんで発送します。丸めての発送をご希望の方は、商品ページの配送オプションをご確認ください。</p></div>
+        <p class="note">BOOTHでは通常、プレイマットを折りたたみ、クリックポストでお届けします。</p>
+        <details class="packing">
+          <summary>折らずに受け取る方法と料金</summary>
+          <p id="booth-rolled">プレイマットと「宅急便60サイズ」を同じカートに入れてご注文ください。丸めて匿名配送でお届けします。ネコポスは折りたたみです。</p>
+          <table class="cost" aria-label="折らずに受け取る方法と料金">
+            <tbody><tr><th scope="row">プレイマット1枚の例</th><td>3,000円</td></tr><tr><th scope="row">配送オプション</th><td>100円</td></tr><tr><th scope="row">国内送料（宅急便60サイズ）</th><td>740円</td></tr></tbody>
+            <tfoot><tr><th scope="row">合計の目安</th><td>3,840円</td></tr></tfoot>
+          </table>
+          <p>お支払い方法によっては手数料がかかります。通常発送を含め、送料と合計額はカートでご確認ください。</p>
+          <a class="textlink" href="https://booth.pm/ja/items/5452065" data-track="booth_shipping_option">BOOTHで宅急便60サイズを開く<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        </details></div>
         <a class="button primary" href="https://p-dcba.booth.pm/items" data-shop="booth" data-product="none" data-track="guide_domestic_booth" data-track-position="domestic">BOOTH<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
       <section class="directory" id="retailers">
           <h2>委託先一覧</h2>
-          <ul><li><a href="https://shop.akbh.jp/collections/vendors?q=Project-D.C.B.A" data-shop="akbh" data-product="none"
+          <ul><li><a href="https://shop.akbh.jp/collections/vendors?filter.v.availability=1&amp;q=Project-D.C.B.A" data-shop="akbh" data-product="none"
             data-track="guide_akbh" data-track-position="retailer_list">
-            <span>AKIBA-HOBBY様<small>作品一覧</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></li><li><a href="https://www.akibaoo.com/GoodsList.jsp?category_id=&amp;keyword=Project-D.C.B.A" data-shop="akibao" data-product="none"
+            <span>AKIBA-HOBBY様<small>在庫のある作品</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></li><li><a href="https://www.akibaoo.com/GoodsList.jsp?category_id=&amp;keyword=Project-D.C.B.A" data-shop="akibao" data-product="none"
             data-track="guide_akibao" data-track-position="retailer_list">
             <span>あきばお～こく様<small>作品の検索結果</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></li><li><a href="https://www.grep-tsuhan.net/?gid=3045437&amp;mode=grp" data-shop="grep" data-product="none"
             data-track="guide_grep" data-track-position="retailer_list">
@@ -75,15 +85,16 @@
       <h2>海外から買う</h2>
       <div class="methods"><section>
           <p class="kicker">AKIBA-HOBBY様</p>
-          <h3>海外へ直接配送</h3><p>AKIBA-HOBBY様のサイトで絵柄を選び、配送先の国・地域を指定して配送方法と送料を確認します。在庫や配送対象は商品によって異なります。</p>
-          <a class="button primary" href="https://shop.akbh.jp/collections/vendors?q=Project-D.C.B.A" data-shop="akbh" data-product="none" data-track="guide_akbh" data-track-position="shopping_guide">AKIBA-HOBBY様<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <h3>海外へ直接配送</h3><p>AKIBA-HOBBY様で在庫のある作品からお選びいただけます。配送先の国・地域を指定して、配送方法と送料をご確認ください。</p>
+          <a class="button primary" href="https://shop.akbh.jp/collections/vendors?filter.v.availability=1&amp;q=Project-D.C.B.A" data-shop="akbh" data-product="none" data-track="guide_akbh" data-track-position="shopping_guide">AKIBA-HOBBY様<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </section><section>
           <p class="kicker">BOOTH × Buyee</p>
           <h3>代理購入</h3><p>BOOTHの商品ページを英語や繁体字で開き、Buyeeのカートが表示されたら、そこから注文します。商品が日本の倉庫に届いたら、Buyeeで海外発送の手続きをします。</p>
           <a class="button primary" href="https://p-dcba.booth.pm/items" data-shop="booth" data-product="none" data-track="guide_booth" data-track-position="shopping_guide">BOOTH<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </section></div>
       <div class="notes">
-        <section><h3>梱包と配送</h3><p>BOOTHでは通常、プレイマットを折りたたんで発送します。丸めての発送をご希望の方は、商品ページの配送オプションをご確認ください。 代理購入や転送を利用する場合は、海外発送時の再梱包方法も各サービスにご確認ください。</p></section>
+        <section><h3>梱包と配送</h3><div><p>BOOTHでは通常、プレイマットを折りたたみ、クリックポストでお届けします。 代理購入・転送をご利用の方は、宅急便60サイズのオプションを一緒に注文できるか、海外発送時も丸めたまま送れるかを事前に各サービスにご確認ください。</p>
+          <a class="textlink" href="#booth-rolled">折らずに受け取る方法と料金<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
         <section><h3>送料と手数料</h3><p>商品代金のほかに日本国内送料、代行手数料、国際送料、関税などがかかる場合があります。同梱の可否や費用は各サービスでご確認ください。</p></section>
         <section><h3>転送サービス・その他の地域</h3><div><p>転送コムなどの転送サービスでは、自分で注文して日本の倉庫を配送先に指定します。中国本土からはBOOTHの案内に沿ってANYBUYで商品の取扱をご確認ください。</p>
           <a class="textlink" href="https://booth.pixiv.help/hc/ja/articles/231282348" data-track="guide_help">BOOTHの海外購入ヘルプ (日本語)<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></section>

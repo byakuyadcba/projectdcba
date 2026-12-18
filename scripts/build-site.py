@@ -24,6 +24,11 @@ APPROVED = {
     "TH53PM": ("sanae", "7303179", "2100000169986", 500),
 }
 FEATURED = ["TH56PM", "TH54PM", "TH55PM", "TH53PM", "TH32PM"]
+# Already published artwork only. These previews don't imply availability.
+PREVIEWS = {"suika": "TH42PM", "hifuu": "TH29PM", "youmu-yuyuko": "TH24PM"}
+# BOOTH domestic example in JPY, checked 2026-12-18. The option is a separate item.
+MAT_EXAMPLE, ROLL_OPTION, TAKKYUBIN_60 = 3000, 100, 740
+BOOTH_LOCALES = {"ja": "ja", "en": "en", "zh-Hant": "zh-tw"}
 ARROW = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>'
 OUT = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>'
 ZOOM = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>'
@@ -60,6 +65,12 @@ def read_data():
     strings = {lang: load("i18n/" + lang) for lang in LANGS}
     if strings["ja"]["products"].keys() != products.keys():
         raise ValueError("Japanese translation list does not match public SKU list")
+    if strings["ja"]["previews"].keys() != PREVIEWS.keys():
+        raise ValueError("Preview titles must match the selected designs")
+    for sku in PREVIEWS.values():
+        for suffix in ("_mini.jpg", ".png"):
+            if not (ROOT / "images/items" / (sku + suffix)).stat().st_size:
+                raise ValueError(f"Empty preview for {sku}")
     for sku, p in products.items():
         if (p["slug"], p["booth"], p["akbh"], p["width"]) != APPROVED[sku] or p["height"] != 300:
             raise ValueError(f"Incorrect listing or size for {sku}")
@@ -89,7 +100,7 @@ def size(p):
 
 
 RETAILERS = {
-    "akbh": "https://shop.akbh.jp/{prefix}collections/vendors?q=Project-D.C.B.A",
+    "akbh": "https://shop.akbh.jp/{prefix}collections/vendors?filter.v.availability=1&q=Project-D.C.B.A",
     "akibao": "https://www.akibaoo.com/GoodsList.jsp?category_id=&keyword=Project-D.C.B.A",
     "grep": "https://www.grep-tsuhan.net/?gid=3045437&mode=grp",
     "melonbooks": "https://www.melonbooks.co.jp/circle/index.php?circle_id=24737",
@@ -109,15 +120,14 @@ def credited(lang, name):
     return name + ("様" if lang == "ja" else "")
 
 
-def shop(lang, key, track, position, p=None, style="", hint=""):
+def shop(lang, key, track, position, p=None, style="", hint="", label=""):
     """BOOTH calls Traditional Chinese zh-tw, AKIBA-HOBBY calls it zh-hant."""
     if key == "booth":
-        label = "BOOTH"
+        label = label or "BOOTH"
         href = "https://p-dcba.booth.pm/items"
         if p:
             if lang != "ja":
-                locale = "zh-tw" if lang == "zh-Hant" else "en"
-                href = f"https://booth.pm/{locale}/items"
+                href = f"https://booth.pm/{BOOTH_LOCALES[lang]}/items"
             href += "/" + p["booth"]
     else:
         label = credited(lang, "AKIBA-HOBBY")
@@ -126,7 +136,7 @@ def shop(lang, key, track, position, p=None, style="", hint=""):
     sku = p["sku"] if p else "none"
     if hint:
         label = f'<span>{label}<small>{hint}</small></span>'
-    return (f'<a class="{style}" href="{href}" data-shop="{key}" data-product="{sku}" '
+    return (f'<a class="{style}" href="{escape(href)}" data-shop="{key}" data-product="{sku}" '
             f'data-track="{track}" data-track-position="{position}">{label}{OUT}</a>')
 
 
@@ -149,6 +159,64 @@ class Site:
             track = f'{prefix}_{key}_{p["slug"]}'
             links.append(shop(self.lang, key, track, position, p, "button", hint))
         return '<div class="shops">' + "".join(links) + "</div>"
+
+    def packing(self, guide=False):
+        t = self.t
+        # A fragment inside <details> opens the example directly from the overseas guide.
+        target = ' id="booth-rolled"' if guide else ""
+        href = f"https://booth.pm/{BOOTH_LOCALES[self.lang]}/items/5452065"
+        rows = (("mat", MAT_EXAMPLE), ("option", ROLL_OPTION), ("shipping", TAKKYUBIN_60))
+        costs = "".join(f'<tr><th scope="row">{t["cost"][key]}</th><td>{t["yen"].format(value)}</td></tr>'
+                        for key, value in rows)
+        total = t["yen"].format(sum(value for _, value in rows))
+        # Count the option as an outbound link, not a click on the playmat.
+        return f'''<p class="note">{t['pack']}</p>
+        <details class="packing">
+          <summary>{t['rollTitle']}</summary>
+          <p{target}>{t['rollHow']}</p>
+          <table class="cost" aria-label="{t['rollTitle']}">
+            <tbody>{costs}</tbody>
+            <tfoot><tr><th scope="row">{t["cost"]["total"]}</th><td>{total}</td></tr></tfoot>
+          </table>
+          <p>{t['rollNote']}</p>
+          <a class="textlink" href="{href}" data-track="booth_shipping_option">{t['rollLink']}{OUT}</a>
+        </details>'''
+
+    def credit(self, p):
+        artist = credited(self.lang, escape(p["artist"]))
+        return f'<span class="credit">{self.t["credit"].format(artist=artist)}</span>'
+
+    def related(self, p):
+        others = [item for item in self.products.values()
+                  if item["artist"] == p["artist"] and item["sku"] != p["sku"]]
+        if not others:
+            return ""
+        heading = self.t["related"].format(artist=credited(self.lang, escape(p["artist"])))
+        links = "".join(f'<a href="{detail(item)}">{self.image(item, small=True, lazy=True)}'
+                        f'<span>{self.words[item["sku"]]["name"]}{ARROW}</span></a>' for item in others[:2])
+        return f'''
+    <section class="related">
+      <h2>{heading}</h2>
+      <div>{links}</div>
+    </section>'''
+
+    def more_designs(self):
+        t = self.t
+        previews = ""
+        for slug, sku in PREVIEWS.items():
+            src = f"{self.root}images/items/{sku}"
+            name = t["previews"][slug]
+            previews += f'''<a href="{src}.png" data-zoom="{slug}" data-product="{sku}" aria-label="{name} · {t['zoom']}">
+            <img src="{src}_mini.jpg" loading="lazy" width="480" height="292" alt="{name}">
+            <span>{name}{ZOOM}</span></a>'''
+        return f'''<section class="more-designs">
+      <div>
+        <h2>{t['moreDesigns']}</h2>
+        <p>{t['range']}</p>
+      </div>
+      <div class="previews">{previews}</div>
+      {shop(self.lang, "booth", "playmats_more_goods", "more_goods", style="textlink", label=t["moreGoods"])}
+    </section>'''
 
     def image(self, p, small=False, lazy=False):
         alt = self.words[p["sku"]]["alt"]
@@ -262,7 +330,7 @@ class Site:
             p = self.products[sku]
             slides += f'''<figure {'hidden' if i else ''}>
               <a href="{detail(p)}">{self.image(p, lazy=i>0)}
-              <span class="caption"><b>{self.words[sku]['name']}{ARROW}</b></span></a>
+              <span class="caption"><b>{self.words[sku]['name']}{ARROW}</b>{self.credit(p)}</span></a>
             </figure>\n'''
         body = f'''    <section class="hero">
       <div class="intro">
@@ -312,6 +380,7 @@ class Site:
         <div class="work">
           {self.image(p, small=True, lazy=i>2)}
           <h2><a href="{detail(p)}">{name}{ARROW}</a></h2>
+          {self.credit(p)}
           <a class="zoom" href="{self.root}{p['image']}" data-zoom="{slug}" data-product="{sku}"
              aria-label="{name} · {t['zoom']}">{ZOOM}</a>
         </div>
@@ -320,6 +389,7 @@ class Site:
           <details class="quick-buy">
             <summary aria-label="{name} · {t['buy']}">{t['shops']}</summary>
             {self.shops(p, 'product_card')}
+            {self.packing()}
           </details>
         </div>
       </article>\n'''
@@ -330,7 +400,7 @@ class Site:
     </div>
     <section class="grid" aria-label="{t['listTitle']}">
 {cards}    </section>
-    <a class="textlink" href="shopping.html">{t['guide']}{ARROW}</a>'''
+    {self.more_designs()}'''
         return self.layout("playmats.html", t["listTitle"], intro, body)
 
     def product(self, p):
@@ -359,13 +429,13 @@ class Site:
         <h2>{t['buy']}</h2>
         {self.shops(p, 'product_detail')}
         <p class="note">{t['shopNote']}</p>
-        <p class="note">{t['pack']}</p>
+        {self.packing()}
         <div class="actions">
           <a class="textlink" href="shopping.html#retailers">{t['otherShops']}{ARROW}</a>
           <a class="textlink" href="{guide}">{t['guide']}{ARROW}</a>
         </div>
       </section>
-    </article>'''
+    </article>{self.related(p)}'''
         return self.layout(detail(p), title + " | " + t["series"], title + " · " + size(p) + " · " + word["description"], body, p)
 
     def partners(self):
@@ -373,7 +443,7 @@ class Site:
         entries = ""
         for key in RETAILERS:
             href = retailer_url(self.lang, key)
-            sub = t["searchResults" if key == "akibao" else "works"]
+            sub = t[{"akbh": "inStock", "akibao": "searchResults"}.get(key, "works")]
             if key != "akbh" and self.lang != "ja":
                 sub += " · 日本語"
             entries += f'''<li><a href="{escape(href)}" data-shop="{key}" data-product="none"
@@ -431,7 +501,7 @@ class Site:
       <h2>{t['domestic']}</h2>
       <div class="direct-shop">
         <div><h3>{t['boothTitle']}</h3><p>{t['boothText']}</p>
-        <p class="note">{t['pack']}</p></div>
+        {self.packing(guide=True)}</div>
         {shop(self.lang, 'booth', 'guide_domestic_booth', 'domestic', style='button primary')}
       </div>
       {self.partners()}
@@ -456,7 +526,8 @@ class Site:
       <h2>{t['overseas']}</h2>
       <div class="methods">{methods}</div>
       <div class="notes">
-        <section><h3>{t['shipping']}</h3><p>{t['pack']} {t['repack']}</p></section>
+        <section><h3>{t['shipping']}</h3><div><p>{t['pack']} {t['repack']}</p>
+          <a class="textlink" href="#booth-rolled">{t['rollTitle']}{ARROW}</a></div></section>
         <section><h3>{t['fees']}</h3><p>{t['feeText']}</p></section>
         <section><h3>{t['other']}</h3><div><p>{t['otherText']}</p>
           <a class="textlink" href="https://booth.pixiv.help/hc/ja/articles/231282348" data-track="guide_help">{t['help']} (日本語){OUT}</a></div></section>
