@@ -43,6 +43,10 @@ def check_pages(page):
             assert page.eval_on_selector_all("link[hreflang]",
                 "els => Object.fromEntries(els.map(e => [e.hreflang, e.href]))") == expected
             assert page.locator("h1").count() == 1
+            brand = page.locator("header .brand")
+            assert brand.evaluate("a=>a.href") == HOST + "/" + prefix + "index.html"
+            assert brand.locator("img").evaluate(
+                "img=>img.src.endsWith('/images/dcba-logo.svg') && img.naturalWidth > 0 && img.alt === 'Project-D.C.B.A'")
             # Include hidden slides, accessible labels and link previews. SKUs belong
             # in image paths and analytics attributes, never in customer-facing copy.
             copy = page.evaluate("""() => [
@@ -64,6 +68,9 @@ def check_pages(page):
             assert page.locator('footer a').count() == (0 if name == 'about.html' else 3)
             assert page.locator('.langs a').count() == 2
             if name == "index.html":
+                online = "domestic" if lang == "ja" else "overseas"
+                assert page.eval_on_selector_all(".home-info .actions a", "els=>els.map(e=>e.href)") == [
+                    HOST + "/event-playmats.html", HOST + "/" + prefix + "shopping.html#" + online]
                 dates = page.eval_on_selector_all(".news time", "els=>els.map(e=>e.dateTime)")
                 assert dates == sorted(dates, reverse=True) and "2026-12-18" in dates
             if name == "about.html":

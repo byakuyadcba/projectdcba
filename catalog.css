@@ -26,7 +26,6 @@ button { background: none; font: inherit; padding: 0; cursor: pointer; border: 0
 .skip:focus { top: 1rem }
 img { display: block; width: 100%; height: auto; border-radius: 6px }
 svg { flex: none; width: 1.1em; height: 1.1em; stroke: currentColor; stroke-width: 1.8; fill: none; vertical-align: middle }
-.mark { fill: var(--accent); stroke: none; width: 1.55em; height: 1.55em }
 h1, h2, p, figure, dd { margin: 0 }
 h1, h2 { line-height: 1.32; text-wrap: balance; font-family: var(--serif) }
 h1 { font-size: clamp(2rem, 4.1vw, 3.8rem); letter-spacing: -.035em }
@@ -39,7 +38,8 @@ header { border-bottom: 1px solid var(--line) }
 }
 .bar, .foot, .meta, .caption, .grid h2 a { justify-content: space-between }
 .bar { gap: clamp(1.4rem, 4vw, 4rem); min-height: 78px }
-.brand { font: bold 1.45rem Georgia, serif; letter-spacing: -.04em; gap: .42em; white-space: nowrap }
+.brand { width: 140px; flex: none }
+.brand img { border-radius: 0 }
 .bar nav { gap: clamp(1.2rem, 2.6vw, 2.5rem); font-weight: 600; font-size: .92rem }
 #main-nav { margin-left: auto }
 #main-nav > * { padding: .5rem 0 }
@@ -93,7 +93,8 @@ main { padding-bottom: clamp(3rem, 7vw, 7rem) }
 .home-info section { display: flex; flex-direction: column; align-items: start }
 .home-info h2 { font-size: clamp(1.4rem, 2.15vw, 1.85rem) }
 .home-info p { margin: 1rem 0; color: var(--muted) }
-.home-info .textlink { margin-top: auto }
+.home-info section > .textlink, .home-info .actions { margin-top: auto }
+.home-info .textlink { min-height: 44px }
 .news { margin-top: clamp(2rem, 5vw, 4rem); padding-bottom: 0 }
 .news ul { margin: 0; padding: 0; list-style: none }
 .news li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: .9rem 0 }
@@ -176,7 +177,7 @@ body:has(dialog[open]) { overflow: hidden }
 }
 @media (max-width: 820px) {
   .bar { min-height: 68px; flex-wrap: wrap; gap: 0 .8rem; padding: .65rem 0 }
-  .bar .brand { margin-right: auto }
+  .bar .brand { width: 112px; margin-right: auto }
   .menu-toggle { order: 2; margin-right: -.5rem }
   #main-nav { order: 3; width: 100%; display: grid; gap: 0; margin-top: .5rem; padding: .5rem 0; border-top: 1px solid var(--line) }
   #main-nav > * { padding: .65rem 0 }
@@ -200,7 +201,6 @@ body:has(dialog[open]) { overflow: hidden }
   .home-info section + section { border-top: 1px solid var(--line); padding-top: 2rem }
 }
 @media (max-width: 650px) {
-  .brand { font-size: 1.2rem }
   .grid, .methods { grid-template-columns: minmax(0,1fr) }
   .caption { padding-right: 8.5rem }
   .caption b { font-size: .95rem; gap: .25rem }
@@ -221,9 +221,8 @@ body:has(dialog[open]) { overflow: hidden }
   .caption { padding-right: 8.2rem }
   .controls span { font-size: .76rem }
 }
-@media (max-width: 375px) {
+@media (max-width: 319px) {
   .langs summary span { display: none }
-  .bar .brand { font-size: 1.12rem }
 }
 @media (prefers-reduced-motion: no-preference) {
   a, button, .art span { transition: color .18s, background-color .18s, border-color .18s }

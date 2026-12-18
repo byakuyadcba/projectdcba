@@ -27,9 +27,6 @@ FEATURED = ["TH56PM", "TH54PM", "TH55PM", "TH53PM", "TH32PM"]
 ARROW = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>'
 OUT = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>'
 ZOOM = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>'
-MARK = '<svg class="mark" aria-hidden="true" viewBox="0 0 40 40">' + "".join(
-    f'<path transform="rotate({a} 20 20)" d="M20 18Q9 9 20 1Q31 9 20 18Z"/>'
-    for a in range(0, 360, 60)) + '<circle cx="20" cy="20" r="2"/></svg>'
 
 
 def unique(pairs):
@@ -232,7 +229,9 @@ class Site:
 <body data-product="{sku}">
   <a class="skip" href="#main">{t['skip']}</a>
   <header><div class="wrap bar">
-    <a class="brand" href="index.html" aria-label="{BRAND} · {t['home']}">{MARK}{BRAND}</a>
+    <a class="brand" href="index.html" aria-label="{BRAND} · {t['home']}">
+      <img src="{root}images/dcba-logo.svg" width="168" height="68" alt="{BRAND}">
+    </a>
     <button class="menu-toggle" type="button" aria-label="{t['nav']}" aria-controls="main-nav" aria-expanded="false" hidden>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
     </button>
@@ -255,6 +254,7 @@ class Site:
 
     def home(self):
         t = self.t
+        online = "domestic" if self.lang == "ja" else "overseas"
         news = "".join(f'<li><time datetime="{date}">{date.replace("-", ".")}</time><p>{message}</p></li>'
                        for date, message in sorted(t["newsItems"].items(), reverse=True))
         slides = ""
@@ -283,9 +283,12 @@ class Site:
     </section>
     <div class="home-info">
       <section>
-        <h2>{t['events']}</h2>
-        <p>{t['homeEvent']}</p>
-        <a class="textlink" href="{self.root}event-playmats.html" data-track="home_update_event_playmats">{t['event']}{ARROW}</a>
+        <h2>{t['homeBuyTitle']}</h2>
+        <p>{t['homeBuy']}</p>
+        <div class="actions">
+          <a class="textlink" href="{self.root}event-playmats.html" data-track="home_update_event_playmats">{t['event']}{ARROW}</a>
+          <a class="textlink" href="shopping.html#{online}">{t['homeOnline']}{ARROW}</a>
+        </div>
       </section>
       <section>
         <h2>{t['aboutTitle']}</h2>
