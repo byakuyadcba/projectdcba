@@ -42,7 +42,10 @@ def check_pages(page):
             assert page.eval_on_selector_all("link[hreflang]",
                 "els => Object.fromEntries(els.map(e => [e.hreflang, e.href]))") == expected
             assert page.locator("h1").count() == 1
-            assert page.locator('header a[href="about.html"]').count() == 1
+            assert page.locator('#main-nav > *').count() == 3
+            assert page.locator('header a[href="about.html"]').count() == (0 if name == "about.html" else 1)
+            assert page.locator('footer a').count() == 3
+            assert page.locator('.langs a').count() == 2
             if name in ("about.html", "shopping.html"):
                 expected_partners = {
                     "akbh": f"https://shop.akbh.jp/{prefix}collections/vendors?q=Project-D.C.B.A",
@@ -52,15 +55,16 @@ def check_pages(page):
                 }
                 assert page.eval_on_selector_all("#retailers a",
                     "els=>Object.fromEntries(els.map(e=>[e.dataset.shop,e.href]))") == expected_partners
-                order = ["domestic", "events", "overseas"] if lang == "ja" else ["overseas", "domestic", "events"]
-                assert page.eval_on_selector_all(".choices a", "els=>els.map(e=>e.hash.slice(1))") == order
                 if name == "shopping.html":
+                    order = ["domestic", "events", "overseas"] if lang == "ja" else ["overseas", "domestic", "events"]
+                    assert page.eval_on_selector_all(".choices a", "els=>els.map(e=>e.hash.slice(1))") == order
                     assert page.eval_on_selector_all(".route", "els=>els.map(e=>e.id)") == order
                     assert page.locator('#events a[href$="event-playmats.html"]').count() == 1
                     assert page.locator('#domestic a[data-shop="booth"]').count() == 1
                     assert page.locator('#overseas a[data-shop]').count() == 2
                 else:
                     assert page.locator('.timeline dt').count() == 6
+                    assert page.locator('.choices').count() == 0
             for code, dest in LANGS.items():
                 if code != lang:
                     assert page.locator(f'a[data-lang="{code}"]').evaluate("a=>a.href") == HOST + "/" + dest + name
@@ -75,8 +79,12 @@ def check_pages(page):
             for width in (320, 390, 768, 1280):
                 page.set_viewport_size({"width": width, "height": 850})
                 assert page.evaluate("document.documentElement.scrollWidth") <= width, (name, lang, width)
+                page.wait_for_function("() => document.querySelector('.menu-toggle').hidden === (innerWidth > 820)")
+                assert page.locator('#main-nav').is_visible() == (width > 820)
+                assert page.locator('header').bounding_box()["height"] < 92, (name, lang, width)
             if name == "playmats.html":
                 assert page.locator("article").count() == len(PRODUCTS)
+                assert page.locator(".quick-buy a:visible").count() == 0
                 for p in PRODUCTS:
                     assert page.locator("#" + p["slug"] + " h2 a").get_attribute("href") == f"playmat-{p['slug']}.html"
             if name.startswith("playmat-"):
@@ -114,17 +122,53 @@ def check_pages(page):
     print("OK: sitemap, 30 pages, 120 viewports, guide routes, partners, product links and shop events")
 
 
+def check_mobile_menu(page):
+    page.set_viewport_size({"width": 320, "height": 750})
+    page.goto(HOST + "/")
+    menu = page.locator(".menu-toggle")
+    languages = page.locator(".langs summary")
+    menu.click()
+    assert page.locator("#main-nav").is_visible()
+    page.keyboard.press("Escape")
+    assert menu.evaluate("e => e === document.activeElement && e.ariaExpanded === 'false'")
+    menu.click()
+    languages.click()
+    assert not page.locator("#main-nav").is_visible()
+    assert page.locator(".langs a:visible").count() == 2
+    page.keyboard.press("Escape")
+    assert languages.evaluate("e => e === document.activeElement")
+    menu.click()
+    page.locator('#main-nav a[href="shopping.html"]').click()
+    page.wait_for_url("**/shopping.html")
+    languages.click()
+    page.locator('[data-lang="zh-Hant"]').click()
+    page.wait_for_url("**/zh-hant/shopping.html")
+    menu.click()
+    page.locator("h1").click()
+    assert not page.locator("#main-nav").is_visible()
+    page.set_viewport_size({"width": 1280, "height": 850})
+    page.locator("#main-nav").wait_for(state="visible")
+    print("OK: responsive menu, focus, language dropdown and navigation")
+
+
 def check_actions(page):
     page.goto(HOST + "/playmats.html#hifuu")
     assert page.locator("#hifuu").evaluate("e=>e.parentElement.id") == "sakuya"
-    page.locator("#sakuya .art").focus()
+    page.locator("#sakuya .zoom").focus()
     page.keyboard.press("Enter")
     assert page.locator("dialog").is_visible()
     assert page.evaluate("dataLayer.filter(x=>x[1]==='modal_open').length") == 1
     page.keyboard.press("Escape")
-    assert page.locator("#sakuya .art").evaluate("e=>e===document.activeElement")
-    page.locator("#sakuya h2 a").click()
+    assert page.locator("#sakuya .zoom").evaluate("e=>e===document.activeElement")
+    page.locator("#sakuya summary").click()
+    assert page.locator("#sakuya .shops a:visible").count() == 2
+    assert page.locator(".quick-buy a:visible").count() == 2
+    page.locator("#sakuya summary").click()
+    # The stretched title link covers the thumbnail except for the zoom control.
+    box = page.locator("#sakuya img").bounding_box()
+    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     page.wait_for_url("**/playmat-sakuya.html")
+    page.locator(".langs summary").click()
     page.evaluate("window.addEventListener('click', e=>e.preventDefault(), {once:true})")
     page.locator('[data-lang=en]').click()
     assert page.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>[x[1],x[2]])") == [
@@ -159,6 +203,7 @@ if __name__ == "__main__":
         page.route("**/*", serve)
         page.set_default_timeout(5000)
         check_pages(page)
+        check_mobile_menu(page)
         check_actions(page)
         assert not errors, errors
         browser.close()

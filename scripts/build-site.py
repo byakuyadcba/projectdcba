@@ -147,12 +147,13 @@ class Site:
         alt = self.words[p["sku"]]["alt"]
         src = p["thumb"] if small else p["image"]
         loading = ' loading="lazy"' if lazy else ""
-        dims = "" if small else f' width="{p["w"]}" height="{p["h"]}"'
+        # Reserve the artwork's aspect ratio while the thumbnail loads.
+        dims = f' width="{p["w"]}" height="{p["h"]}"'
         return f'<img src="{self.root}{src}" alt="{alt}"{dims}{loading}>'
 
-    def art(self, p, small=False, lazy=False):
+    def art(self, p):
         return f'''<a class="art" data-zoom="{p['slug']}" data-product="{p['sku']}" href="{self.root}{p['image']}">
-          {self.image(p, small, lazy)}<span>{ZOOM}{self.t["zoom"]}</span></a>'''
+          {self.image(p)}<span>{ZOOM}{self.t["zoom"]}</span></a>'''
 
     def layout(self, file, title, description, body, product=None):
         t, lang, root = self.t, self.lang, self.root
@@ -162,18 +163,18 @@ class Site:
         switch = ""
         for code, (folder, label, _) in LANGS.items():
             meta += f'  <link rel="alternate" hreflang="{code}" href="{url(code, file)}">\n'
-            if code == lang:
-                switch += f'<span aria-current="page">{label}</span>'
-            else:
+            if code != lang:
                 path = posixpath.relpath(folder + file, LANGS[lang][0] or ".")
                 switch += f'<a lang="{code}" hreflang="{code}" data-lang="{code}" href="{path}">{label}</a>'
         links = ""
-        for target, key in [("index.html", "home"), ("playmats.html", "catalog"), ("shopping.html", "guide"), ("about.html", "about")]:
-            current = ' aria-current="page"' if target == file else ""
-            links += f'<a href="{target}"{current}>{t[key]}</a>'
+        for target, key in [("playmats.html", "catalog"), ("shopping.html", "guide"), ("about.html", "about")]:
+            if target == file:
+                links += f'<span aria-current="page">{t[key]}</span>'
+            else:
+                href = target + "#" + product["slug"] if product and key == "catalog" else target
+                links += f'<a href="{href}">{t[key]}</a>'
         social = " ".join(f'<a href="{href}" rel="me" data-track="nav_{name.lower()}">{name}{OUT}</a>'
                           for name, href in SOCIAL.items())
-        prefix = "playmats_" if file == "playmats.html" else product["slug"] + "_" if product else ""
         aliases = ["Project-DCBA", "Project DCBA", "project-dcba", "project-D.C.B.A"]
         schema = {"@context": "https://schema.org", "@graph": [
             {"@type": "WebSite", "@id": BASE + "#website", "url": BASE, "name": BRAND,
@@ -207,19 +208,22 @@ class Site:
 <body data-product="{sku}">
   <a class="skip" href="#main">{t['skip']}</a>
   <header><div class="wrap bar">
-    <a class="brand" href="index.html">{MARK}{BRAND}</a>
-    <nav aria-label="{t['nav']}">{links}{shop(lang, 'booth', prefix+'nav_booth', 'navigation')}</nav>
-    <nav class="langs" aria-label="Language">{switch}</nav>
+    <a class="brand" href="index.html" aria-label="{BRAND} · {t['home']}">{MARK}{BRAND}</a>
+    <button class="menu-toggle" type="button" aria-label="{t['nav']}" aria-controls="main-nav" aria-expanded="false" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+    </button>
+    <nav id="main-nav" aria-label="{t['nav']}">{links}</nav>
+    <details class="langs">
+      <summary aria-label="Language · {LANGS[lang][1]}">{ICONS['overseas']}<span>{LANGS[lang][1]}</span></summary>
+      <nav aria-label="Language">{switch}</nav>
+    </details>
   </div></header>
   <main id="main" class="wrap">
 {body}
   </main>
   <footer><div class="wrap">
-    <div class="foot"><a class="brand" href="index.html">{MARK}{BRAND}</a>
-      <div>{social}</div>
-    </div>
     <div class="foot"><small>© {BRAND}</small>
-      <div><a href="about.html">{t['about']}</a><a href="{root}event-playmats.html">{t['event']}</a><a href="shopping.html">{t['guide']}</a></div>
+      <div>{social}</div>
     </div>
   </div></footer>
   <dialog aria-label="{t['zoom']}"><button type="button" aria-label="{t['close']}">×</button><img alt=""></dialog>
@@ -265,10 +269,6 @@ class Site:
       <div><p>{t['profile']}</p>
       <div class="actions">
         <a class="textlink" href="about.html" data-track="home_about_link">{t['about']}{ARROW}</a>
-        {shop(self.lang, 'booth', 'home_showcase_booth', 'showcase', style='textlink')}
-        <a class="textlink" href="shopping.html#retailers">{t['partners']}{ARROW}</a>
-        <a href="{SOCIAL['X']}" class="textlink" data-track="home_about_x">X{OUT}</a>
-        <a href="{SOCIAL['pixiv']}" class="textlink" data-track="home_about_pixiv" rel="me">pixiv{OUT}</a>
       </div></div>
     </section>
     {news}'''
@@ -276,29 +276,33 @@ class Site:
 
     def listing(self):
         t = self.t
-        cards, toc = "", ""
+        cards = ""
         for i, (sku, p) in enumerate(self.products.items()):
             name, slug = self.words[sku]["name"], p["slug"]
-            toc += f'<a href="#{slug}">{name}</a>'
             alias = '<span id="hifuu"></span>' if slug == "sakuya" and self.lang == "ja" else ""
             cards += f'''      <article id="{slug}">{alias}
-        {self.art(p, small=True, lazy=i>2)}
-        <p class="meta"><span>{sku}</span>{size(p)}</p>
-        <h2><a href="{detail(p)}">{name}{ARROW}</a></h2>
-        {shops(self.lang, p, 'product_card')}
+        <div class="work">
+          {self.image(p, small=True, lazy=i>2)}
+          <h2><a href="{detail(p)}">{name}{ARROW}</a></h2>
+          <a class="zoom" href="{self.root}{p['image']}" data-zoom="{slug}" data-product="{sku}"
+             aria-label="{name} · {t['zoom']}">{ZOOM}</a>
+        </div>
+        <div class="card-meta">
+          <p class="meta"><span>{sku}</span> {size(p)}</p>
+          <details class="quick-buy">
+            <summary aria-label="{name} · {t['buy']}">{t['shops']}</summary>
+            {shops(self.lang, p, 'product_card')}
+          </details>
+        </div>
       </article>\n'''
         body = f'''    <div class="heading">
       <p class="kicker">{t['series']} / Collection</p>
       <h1>{t['listTitle']}</h1><p>{t['listIntro']}</p>
-      <div class="actions"><a class="textlink" href="shopping.html">{t['guide']}{ARROW}</a>
-      {shop(self.lang, 'booth', 'playmats_lead_booth', 'lead', style='textlink')}
-      <a class="textlink" href="{self.root}event-playmats.html">{t['event']}{ARROW}</a></div>
+      <a class="textlink" href="{self.root}event-playmats.html">{t['event']}{ARROW}</a>
     </div>
-    <nav class="toc" aria-label="{t['catalog']}">{toc}</nav>
     <section class="grid" aria-label="{t['listTitle']}">
 {cards}    </section>
-    <p class="note">{t['shopNote']} {t['sold']}</p>
-    <a class="textlink" href="shopping.html#retailers">{t['partners']}{ARROW}</a>'''
+    <a class="textlink" href="shopping.html">{t['guide']}{ARROW}</a>'''
         return self.layout("playmats.html", t["listTitle"], t["listIntro"], body)
 
     def product(self, p):
@@ -358,10 +362,6 @@ class Site:
         <p>{t['aboutIntro']}</p>
         <p>{t['aboutTable']}</p>
         <p class="byline"><strong>{t['leader']}　<span lang="ja">白夜</span></strong> {t['origin']}</p>
-        <div class="actions">
-          <a class="textlink" href="{SOCIAL['X']}" data-track="about_x">{t['eventX']}{OUT}</a>
-          <a class="textlink" href="{SOCIAL['pixiv']}" rel="me" data-track="about_pixiv">pixiv{OUT}</a>
-        </div>
       </div>
       <figure><a href="{detail(artwork)}">{self.image(artwork)}
         <span class="caption"><b>{self.words['TH54PM']['name']}{ARROW}</b></span></a>
@@ -371,15 +371,8 @@ class Site:
       <div><p class="kicker">History</p><h2>{t['history']}</h2></div>
       <dl>{history}</dl>
     </section>
-    <section class="about-guide">
-      <h2>{t['guide']}</h2>
-      {self.choices()}
-      <div class="actions">
-        <a class="textlink" href="playmats.html">{t['browse']}{ARROW}</a>
-        {shop(self.lang, "booth", "about_booth", "distribution_guide", style="textlink")}
-      </div>
-    </section>
-    {self.partners("about")}'''
+    {self.partners("about")}
+    <a class="textlink guide-link" href="shopping.html">{t['guide']}{ARROW}</a>'''
         return self.layout("about.html", t["aboutTitle"], t["intro"], body, artwork)
 
     def routes(self):
@@ -387,9 +380,8 @@ class Site:
             return ("domestic", "events", "overseas")
         return ("overseas", "domestic", "events")
 
-    def choices(self, local=False):
-        path = "" if local else "shopping.html"
-        links = "".join(f'<a href="{path}#{key}">{ICONS[key]}<span>{self.t[key]}</span>{ARROW}</a>'
+    def choices(self):
+        links = "".join(f'<a href="#{key}">{ICONS[key]}<span>{self.t[key]}</span>{ARROW}</a>'
                         for key in self.routes())
         return f'<nav class="choices" aria-label="{self.t["guide"]}">{links}</nav>'
 
@@ -434,7 +426,7 @@ class Site:
         body = f'''    <div class="heading guide-heading">
       <p class="kicker">{BRAND} / Shopping</p>
       <h1>{t['guideTitle']}</h1><p>{t['guideIntro']}</p>
-      {self.choices(local=True)}
+      {self.choices()}
     </div>
     {"".join(sections[key] for key in self.routes())}
     <a class="textlink" href="playmats.html">{t['browse']}{ARROW}</a>'''
