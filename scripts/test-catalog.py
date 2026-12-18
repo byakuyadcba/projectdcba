@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HOST = "https://project-dcba.com"
 LANGS = {"ja": "", "en": "en/", "zh-Hant": "zh-hant/"}
 PRODUCTS = json.loads((ROOT / "data/public-products.json").read_text("utf-8"))
-PAGES = ["index.html", "playmats.html", "shopping.html"] + [
+PAGES = ["index.html", "playmats.html", "shopping.html", "about.html"] + [
     f"playmat-{p['slug']}.html" for p in PRODUCTS
 ]
 
@@ -29,7 +29,7 @@ def serve(route):
 
 def check_pages(page):
     sitemap = [n.text for n in ET.parse(ROOT / "sitemap.xml").iterfind(".//{*}loc")]
-    assert len(set(sitemap)) == len(sitemap) == 29
+    assert len(set(sitemap)) == len(sitemap) == 31
     for lang, prefix in LANGS.items():
         for name in PAGES:
             path = HOST + "/" + prefix + name
@@ -42,6 +42,25 @@ def check_pages(page):
             assert page.eval_on_selector_all("link[hreflang]",
                 "els => Object.fromEntries(els.map(e => [e.hreflang, e.href]))") == expected
             assert page.locator("h1").count() == 1
+            assert page.locator('header a[href="about.html"]').count() == 1
+            if name in ("about.html", "shopping.html"):
+                expected_partners = {
+                    "akbh": f"https://shop.akbh.jp/{prefix}collections/vendors?q=Project-D.C.B.A",
+                    "akibao": "https://www.akibaoo.com/GoodsList.jsp?category_id=&keyword=Project-D.C.B.A",
+                    "grep": "https://www.grep-tsuhan.net/?gid=3045437&mode=grp",
+                    "melonbooks": "https://www.melonbooks.co.jp/circle/index.php?circle_id=24737",
+                }
+                assert page.eval_on_selector_all("#retailers a",
+                    "els=>Object.fromEntries(els.map(e=>[e.dataset.shop,e.href]))") == expected_partners
+                order = ["domestic", "events", "overseas"] if lang == "ja" else ["overseas", "domestic", "events"]
+                assert page.eval_on_selector_all(".choices a", "els=>els.map(e=>e.hash.slice(1))") == order
+                if name == "shopping.html":
+                    assert page.eval_on_selector_all(".route", "els=>els.map(e=>e.id)") == order
+                    assert page.locator('#events a[href$="event-playmats.html"]').count() == 1
+                    assert page.locator('#domestic a[data-shop="booth"]').count() == 1
+                    assert page.locator('#overseas a[data-shop]').count() == 2
+                else:
+                    assert page.locator('.timeline dt').count() == 6
             for code, dest in LANGS.items():
                 if code != lang:
                     assert page.locator(f'a[data-lang="{code}"]').evaluate("a=>a.href") == HOST + "/" + dest + name
@@ -92,7 +111,7 @@ def check_pages(page):
                     if name.startswith("playmat-"):
                         assert sku == p["sku"] and data["trackPosition"] == "product_detail"
             assert page.evaluate("dataLayer.filter(x=>x[0]==='config').length") == 1
-    print("OK: sitemap, 27 pages, 108 viewports, product links and shop events")
+    print("OK: sitemap, 30 pages, 120 viewports, guide routes, partners, product links and shop events")
 
 
 def check_actions(page):

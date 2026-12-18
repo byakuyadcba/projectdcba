@@ -27,6 +27,13 @@
     const { protocol, hostname, pathname, dataset } = link;
     if (protocol !== "https:") return null;
     const legacy = dataset.track?.startsWith("event_catalog_booth_");
+    const query = new URL(link.href).searchParams;
+    if (dataset.shop === "melonbooks" && hostname === "www.melonbooks.co.jp" &&
+        pathname === "/circle/index.php" && query.get("circle_id") === "24737") return "melonbooks";
+    if (dataset.shop === "akibao" && hostname === "www.akibaoo.com" &&
+        pathname === "/GoodsList.jsp" && query.get("keyword") === "Project-D.C.B.A") return "akibao";
+    if (dataset.shop === "grep" && hostname === "www.grep-tsuhan.net" &&
+        pathname === "/" && query.get("mode") === "grp" && query.get("gid") === "3045437") return "grep";
     if ((dataset.shop === "booth" || legacy) &&
         ((hostname === "p-dcba.booth.pm" && /^\/items(\/\d+)?\/?$/.test(pathname)) ||
          (hostname === "booth.pm" && /^\/(ja|en|zh-tw)\/items\/\d+\/?$/.test(pathname)))) {

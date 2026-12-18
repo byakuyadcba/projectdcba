@@ -91,6 +91,23 @@ def size(p):
     return f'{p["width"]} × {p["height"]} mm'
 
 
+RETAILERS = {
+    "akbh": "https://shop.akbh.jp/{prefix}collections/vendors?q=Project-D.C.B.A",
+    "akibao": "https://www.akibaoo.com/GoodsList.jsp?category_id=&keyword=Project-D.C.B.A",
+    "grep": "https://www.grep-tsuhan.net/?gid=3045437&mode=grp",
+    "melonbooks": "https://www.melonbooks.co.jp/circle/index.php?circle_id=24737",
+}
+ICONS = {
+    "domestic": '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9l2-6h14l2 6M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v9h14v-9M10 21v-6h4v6M9 9l1-6m5 6-1-6"/></svg>',
+    "events": '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18m-14 5 3 3 6-6"/></svg>',
+    "overseas": '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>',
+}
+
+
+def retailer_url(lang, key):
+    return RETAILERS[key].format(prefix=LANGS[lang][0])
+
+
 def shop(lang, key, track, position, p=None, style=""):
     """BOOTH calls Traditional Chinese zh-tw, AKIBA-HOBBY calls it zh-hant."""
     if key == "booth":
@@ -104,7 +121,7 @@ def shop(lang, key, track, position, p=None, style=""):
     else:
         label = "AKIBA-HOBBY"
         href = "https://shop.akbh.jp/" + LANGS[lang][0]
-        href += "products/" + p["akbh"] if p else "collections/vendors?q=" + BRAND
+        href = href + "products/" + p["akbh"] if p else retailer_url(lang, key)
     sku = p["sku"] if p else "none"
     return (f'<a class="{style}" href="{href}" data-shop="{key}" data-product="{sku}" '
             f'data-track="{track}" data-track-position="{position}">{label}{OUT}</a>')
@@ -151,11 +168,9 @@ class Site:
                 path = posixpath.relpath(folder + file, LANGS[lang][0] or ".")
                 switch += f'<a lang="{code}" hreflang="{code}" data-lang="{code}" href="{path}">{label}</a>'
         links = ""
-        for target, key in [("index.html", "home"), ("playmats.html", "catalog"), ("shopping.html", "guide")]:
+        for target, key in [("index.html", "home"), ("playmats.html", "catalog"), ("shopping.html", "guide"), ("about.html", "about")]:
             current = ' aria-current="page"' if target == file else ""
             links += f'<a href="{target}"{current}>{t[key]}</a>'
-        if lang == "ja":
-            links += '<a href="about.html">サークル紹介</a>'
         social = " ".join(f'<a href="{href}" rel="me" data-track="nav_{name.lower()}">{name}{OUT}</a>'
                           for name, href in SOCIAL.items())
         prefix = "playmats_" if file == "playmats.html" else product["slug"] + "_" if product else ""
@@ -204,7 +219,7 @@ class Site:
       <div>{social}</div>
     </div>
     <div class="foot"><small>© {BRAND}</small>
-      <div><a href="{root}about.html">{t['about']}</a><a href="{root}event-playmats.html">{t['event']}</a><a href="shopping.html">{t['guide']}</a></div>
+      <div><a href="about.html">{t['about']}</a><a href="{root}event-playmats.html">{t['event']}</a><a href="shopping.html">{t['guide']}</a></div>
     </div>
   </div></footer>
   <dialog aria-label="{t['zoom']}"><button type="button" aria-label="{t['close']}">×</button><img alt=""></dialog>
@@ -249,9 +264,9 @@ class Site:
       <div><p class="kicker">About</p><h2>{t['aboutTitle']}</h2></div>
       <div><p>{t['profile']}</p>
       <div class="actions">
-        <a class="textlink" href="{self.root}about.html" data-track="home_about_link">{t['about']}{ARROW}</a>
+        <a class="textlink" href="about.html" data-track="home_about_link">{t['about']}{ARROW}</a>
         {shop(self.lang, 'booth', 'home_showcase_booth', 'showcase', style='textlink')}
-        {shop(self.lang, 'akbh', 'home_showcase_akbh', 'showcase', style='textlink')}
+        <a class="textlink" href="shopping.html#retailers">{t['partners']}{ARROW}</a>
         <a href="{SOCIAL['X']}" class="textlink" data-track="home_about_x">X{OUT}</a>
         <a href="{SOCIAL['pixiv']}" class="textlink" data-track="home_about_pixiv" rel="me">pixiv{OUT}</a>
       </div></div>
@@ -282,7 +297,8 @@ class Site:
     <nav class="toc" aria-label="{t['catalog']}">{toc}</nav>
     <section class="grid" aria-label="{t['listTitle']}">
 {cards}    </section>
-    <p class="note">{t['buy']} · {t['shopNote']} {t['sold']}</p>'''
+    <p class="note">{t['shopNote']} {t['sold']}</p>
+    <a class="textlink" href="shopping.html#retailers">{t['partners']}{ARROW}</a>'''
         return self.layout("playmats.html", t["listTitle"], t["listIntro"], body)
 
     def product(self, p):
@@ -308,47 +324,131 @@ class Site:
         <h2>{t['buy']}</h2>
         {shops(self.lang, p, 'product_detail')}
         <p class="note">{t['sold']} {t['shopNote']}</p>
+        <a class="textlink" href="shopping.html#retailers">{t['partners']}{ARROW}</a>
       </div>
     </article>
     <section class="packing"><h2>{t['shipping']}</h2><p>{t['pack']}</p>
     <a class="textlink" href="shopping.html">{t['guideTitle']}{ARROW}</a></section>'''
         return self.layout(detail(p), title + " | " + t["series"], title + " · " + size(p) + " · " + word["description"], body, p)
 
+    def partners(self, source):
+        t = self.t
+        entries = ""
+        for key in RETAILERS:
+            href = retailer_url(self.lang, key)
+            sub = t["searchResults" if key == "akibao" else "works"]
+            if key != "akbh" and self.lang != "ja":
+                sub += " · 日本語"
+            entries += f'''<li><a href="{escape(href)}" data-shop="{key}" data-product="none"
+            data-track="{source}_{key}" data-track-position="retailer_list">
+            <span>{t[key]}<small>{sub}</small></span>{OUT}</a></li>'''
+        return f'''<section class="partners" id="retailers">
+          <h2>{t["partners"]}</h2>
+          <ul>{entries}</ul><p class="note">{t["partnerNote"]}</p>
+        </section>'''
+
+    def about(self):
+        t = self.t
+        milestones = [(t["start"], "first"), (t["cards"], "sleeves"), ("2018", "artbook"),
+                      ("2021", "ten"), ("2025", "mobile"), ("2026", "languages")]
+        history = "".join(f"<div><dt>{year}</dt><dd>{t[key]}</dd></div>" for year, key in milestones)
+        artwork = self.products["TH54PM"]
+        body = f'''    <section class="story">
+      <div><p class="kicker">{t['circle']}</p><h1>{t['aboutTitle']}</h1>
+        <p>{t['aboutIntro']}</p>
+        <p>{t['aboutTable']}</p>
+        <p class="byline"><strong>{t['leader']}　<span lang="ja">白夜</span></strong> {t['origin']}</p>
+        <div class="actions">
+          <a class="textlink" href="{SOCIAL['X']}" data-track="about_x">{t['eventX']}{OUT}</a>
+          <a class="textlink" href="{SOCIAL['pixiv']}" rel="me" data-track="about_pixiv">pixiv{OUT}</a>
+        </div>
+      </div>
+      <figure><a href="{detail(artwork)}">{self.image(artwork)}
+        <span class="caption"><b>{self.words['TH54PM']['name']}{ARROW}</b></span></a>
+      </figure>
+    </section>
+    <section class="profile timeline">
+      <div><p class="kicker">History</p><h2>{t['history']}</h2></div>
+      <dl>{history}</dl>
+    </section>
+    <section class="about-guide">
+      <h2>{t['guide']}</h2>
+      {self.choices()}
+      <div class="actions">
+        <a class="textlink" href="playmats.html">{t['browse']}{ARROW}</a>
+        {shop(self.lang, "booth", "about_booth", "distribution_guide", style="textlink")}
+      </div>
+    </section>
+    {self.partners("about")}'''
+        return self.layout("about.html", t["aboutTitle"], t["intro"], body, artwork)
+
+    def routes(self):
+        if self.lang == "ja":
+            return ("domestic", "events", "overseas")
+        return ("overseas", "domestic", "events")
+
+    def choices(self, local=False):
+        path = "" if local else "shopping.html"
+        links = "".join(f'<a href="{path}#{key}">{ICONS[key]}<span>{self.t[key]}</span>{ARROW}</a>'
+                        for key in self.routes())
+        return f'<nav class="choices" aria-label="{self.t["guide"]}">{links}</nav>'
+
     def guide(self):
         t = self.t
+        domestic = f'''<section class="route" id="domestic">
+      <h2>{t['domestic']}</h2>
+      <div class="direct-shop">
+        <div><h3>{t['boothTitle']} · BOOTH</h3><p>{t['boothText']}</p>
+        <p class="note">{t['pack']}</p></div>
+        {shop(self.lang, 'booth', 'guide_domestic_booth', 'domestic', style='button primary')}
+      </div>
+      {self.partners("guide")}
+    </section>'''
+        events = f'''<section class="route events" id="events">
+      <h2>{t['events']}</h2>
+      <div><p>{t['eventText']}</p><p>{t['eventHint']}</p>
+        <div class="actions">
+          <a class="button primary" href="{self.root}event-playmats.html">{t['event']}{ARROW}</a>
+          <a class="textlink" href="{SOCIAL['X']}" data-track="guide_x">{t['eventX']}{OUT}</a>
+        </div>
+      </div>
+    </section>'''
         methods = ""
-        for i, (key, store) in enumerate([("direct", "akbh"), ("proxy", "booth")], 1):
+        for key, store, name in [("direct", "akbh", "AKIBA-HOBBY"), ("proxy", "booth", "BOOTH × Buyee")]:
             methods += f'''<section>
-          <p class="kicker">0{i} / {"AKIBA-HOBBY" if i == 1 else "BOOTH × Buyee"}</p>
-          <h2>{t[key]}</h2><p>{t[key+"Text"]}</p>
+          <p class="kicker">{name}</p>
+          <h3>{t[key]}</h3><p>{t[key+"Text"]}</p>
           {shop(self.lang, store, "guide_"+store, "shopping_guide", style="button primary")}
         </section>'''
-        body = f'''    <div class="heading">
+        overseas = f'''<section class="route" id="overseas">
+      <h2>{t['overseas']}</h2><p>{t['intlIntro']}</p>
+      <div class="methods">{methods}</div>
+      <div class="notes">
+        <section><h3>{t['shipping']}</h3><p>{t['pack']} {t['repack']}</p></section>
+        <section><h3>{t['fees']}</h3><p>{t['feeText']}</p></section>
+        <section><h3>{t['other']}</h3><div><p>{t['otherText']}</p>
+          <a class="textlink" href="https://booth.pixiv.help/hc/ja/articles/231282348" data-track="guide_help">{t['help']} (日本語){OUT}</a></div></section>
+      </div>
+    </section>'''
+        sections = {"domestic": domestic, "events": events, "overseas": overseas}
+        body = f'''    <div class="heading guide-heading">
       <p class="kicker">{BRAND} / Shopping</p>
       <h1>{t['guideTitle']}</h1><p>{t['guideIntro']}</p>
-      <a class="textlink" href="playmats.html">{t['browse']}{ARROW}</a>
+      {self.choices(local=True)}
     </div>
-    <div class="methods">{methods}</div>
-    <div class="notes">
-      <section><h2>{t['shipping']}</h2><p>{t['pack']}</p></section>
-      <section><h2>{t['fees']}</h2><p>{t['feeText']} {t['sold']}</p></section>
-      <section><h2>{t['other']}</h2><div><p>{t['otherText']}</p>
-        <a class="textlink" href="https://booth.pixiv.help/hc/ja/articles/231282348" data-track="guide_help">{t['help']} (日本語){OUT}</a></div></section>
-      <section><h2>{t['inPerson']}</h2><div><p>{t['stores']}</p>
-        <div class="actions"><a class="textlink" href="{SOCIAL['X']}" data-track="guide_x">X{OUT}</a>
-        <a class="textlink" href="https://www.grep-tsuhan.net/" data-track="guide_grep">Grep{OUT}</a>
-        <a class="textlink" href="{self.root}event-playmats.html">{t['event']}{ARROW}</a></div></div></section>
-    </div>'''
+    {"".join(sections[key] for key in self.routes())}
+    <a class="textlink" href="playmats.html">{t['browse']}{ARROW}</a>'''
         return self.layout("shopping.html", t["guideTitle"], t["guideIntro"], body)
 
 
 def generate():
     products, strings = read_data()
     files = {}
-    urls = [BASE + "about.html", BASE + "event-playmats.html"]
+    urls = [BASE + "event-playmats.html"]
     for lang, (folder, _, _) in LANGS.items():
         site = Site(lang, products, strings)
-        pages = {"index.html": site.home(), "playmats.html": site.listing(), "shopping.html": site.guide()}
+        pages = {"index.html": site.home(), "playmats.html": site.listing(), "shopping.html": site.guide(),
+                 "about.html": site.about()}
         pages.update({detail(p): site.product(p) for p in products.values()})
         for file, html in pages.items():
             files[folder + file] = html

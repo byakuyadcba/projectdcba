@@ -13,7 +13,7 @@ https://project-dcba.com/
 
 ## 作品カタログの更新
 
-トップ・通常作品一覧・作品詳細・購入ガイドは日本語、英語（`en/`）、繁体字（`zh-hant/`）の静的HTMLを配信します。生成済みHTMLとサイトマップもリポジトリに含めます。
+トップ・サークル紹介・通常作品一覧・作品詳細・購入ガイドは日本語、英語（`en/`）、繁体字（`zh-hant/`）の静的HTMLを配信します。生成済みHTMLとサイトマップもリポジトリに含めます。
 
 1. `data/public-products.json` は公開済み作品の仕様・クレジット・商品IDだけを収録します。SKUは作品ごとに固定し、既存URLのslugを維持します。
 2. `data/i18n/` の3ファイルを同時に更新します。サークル名、作家名、共作名義は原表記を使います。海外向けの詳細には日本語名も併記されます。
@@ -28,6 +28,8 @@ python scripts/build-site.py --check
 ブラウザー検査はPython版PlaywrightとChromeを用意して `python scripts/test-catalog.py` を実行します。通信をテスト内で処理し、実店舗やGA4には送信しません。ショップの表示内容と配送条件は公開前に別途確認します。
 
 ## 販売先と計測
+
+サークル紹介と購入ガイドの委託先一覧は `scripts/build-site.py` の `RETAILERS` から共通生成します。委託先の変更時は各言語の店名、`analytics.js` のリンク判定、`scripts/test-catalog.py` の照合先も更新します。作品詳細からは同じ柄を確認した商品ページと、委託先全体を探せる `shopping.html#retailers` に案内します。
 
 2026-12-18に初回6柄の店舗IDを照合。BOOTHでは日本語はサークルのショップ、英語は `/en/items/`、繁体字は `/zh-tw/items/` を使用します。AKIBA-HOBBYでは日本語は `/products/`、英語は `/en/products/`、繁体字は `/zh-hant/products/` を使用します。価格や在庫は各店舗でご確認ください。
 
