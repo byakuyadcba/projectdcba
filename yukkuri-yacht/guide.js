@@ -16,3 +16,22 @@ for (const list of document.querySelectorAll('[data-slot-names]')) {
     list.append(row);
   }
 }
+
+// The score page is the only place that writes a saved game.
+const playLabel = document.getElementById('play-label');
+if (playLabel) {
+  const initial = playLabel.textContent;
+  const showResume = () => {
+    playLabel.textContent = initial;
+    try {
+      const saved = JSON.parse(localStorage.getItem('dcba.yukkuri-yacht.v1'));
+      if (saved?.version === 1 && saved.players?.length) {
+        playLabel.textContent = saved.players.some(p => p.scores.includes(null))
+          ? '続きから得点をつける' : '前回の結果・新しいゲーム';
+      }
+    } catch { /* Keep the standard link if storage is unavailable. */ }
+  };
+  showResume();
+  window.addEventListener('pageshow', showResume);
+  window.addEventListener('storage', showResume);
+}
