@@ -116,6 +116,16 @@
     "BOOTH": "Our online shop"
   },
   "products": {
+    "TH75PM": {
+      "name": "Reimu Hakurei",
+      "description": "Reimu floats with a paper talisman in hand, her red and white shrine maiden outfit vivid against the black checks. Look for the white cherry blossoms and clouds. On the matching Marisa mat, they’re black.",
+      "alt": "Reimu Hakurei surrounded by colorful yin-yang orbs against a black checkered background"
+    },
+    "TH76PM": {
+      "name": "Marisa Kirisame",
+      "description": "Marisa winks from her broom and points her Mini-Hakkero straight at you. Colorful stars arc from the brim of her hat to the tip of her broom. The white checks mirror the black ones on Reimu’s mat.",
+      "alt": "Marisa Kirisame winking atop her broom amid stars on a white checkered background"
+    },
     "TH56PM": {
       "name": "Sakuya Izayoi",
       "description": "The second hand stops. Knives hang in midair around Sakuya, their edges catching a flash of blue against the clockwork.",

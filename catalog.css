@@ -164,6 +164,7 @@ main { padding-bottom: clamp(3rem, 7vw, 7rem) }
 .detail .art { grid-area: art }
 .description { grid-area: description }
 .detail dl { grid-area: specs; margin: 0 }
+.detail dd:lang(ja) { word-break: keep-all; text-wrap: balance }
 .purchase { grid-area: purchase }
 .purchase .actions { gap: .6rem 1.25rem; margin-top: .75rem }
 .purchase .note + .note { margin-top: .5rem }
@@ -243,6 +244,7 @@ body:has(dialog[open]) { overflow: hidden }
   .foot small { order: 2 }
 }
 @media (max-width: 420px) {
+  .detail:lang(ja) dl div { grid-template-columns: 5.5em 1fr }
   .bar { gap: 0 .35rem }
   .langs summary { font-size: .78rem; gap: .3rem; min-width: 44px; justify-content: center }
   .hero { padding-top: 1.8rem }

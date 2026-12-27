@@ -14,8 +14,10 @@ LANGS = {"ja": ("", "日本語", "ja_JP"), "en": ("en/", "English", "en_US"),
 SOCIAL = {"X": "https://x.com/project_DCBA", "pixiv": "https://www.pixiv.net/users/7646633",
           "Instagram": "https://www.instagram.com/project_dcba"}
 
-# Reviewed public identifiers, 2026-12-18. Keep independent of the business inventory.
+# Reviewed public identifiers. Keep independent of the business inventory.
 APPROVED = {
+    "TH75PM": ("reimu", "9439670", "2100000185115", 500),
+    "TH76PM": ("marisa", "9439894", "2100000185122", 500),
     "TH56PM": ("sakuya", "7812334", "2100000173761", 500),
     "TH54PM": ("allchara", "7303390", "2100000169993", 500),
     "TH55PM": ("koishi", "7812241", "2100000173754", 500),

@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "https://project-dcba.com"
 LANGS = {"ja": "", "en": "en/", "zh-Hant": "zh-hant/"}
+WIDTHS = (320, 390, 768, 1280)
 PRODUCTS = json.loads((ROOT / "data/public-products.json").read_text("utf-8"))
 PAGES = ["index.html", "playmats.html", "shopping.html", "about.html"] + [
     f"playmat-{p['slug']}.html" for p in PRODUCTS
@@ -52,7 +53,9 @@ def check_packing(page, lang, name):
 
 def check_pages(page):
     sitemap = [n.text for n in ET.parse(ROOT / "sitemap.xml").iterfind(".//{*}loc")]
-    assert len(set(sitemap)) == len(sitemap) == 31
+    page_count = len(LANGS) * len(PAGES)
+    assert len(set(sitemap)) == len(sitemap) == page_count + 1
+    assert HOST + "/event-playmats.html" in sitemap
     for lang, prefix in LANGS.items():
         credits = {f"playmat-{p['slug']}.html": p["artist"] + ("様" if lang == "ja" else "") for p in PRODUCTS}
         for name in PAGES:
@@ -134,7 +137,7 @@ def check_pages(page):
                     assert target.is_file() and not url.query, href
                     if url.fragment:
                         assert f'id="{url.fragment}"' in target.read_text("utf-8"), href
-            for width in (320, 390, 768, 1280):
+            for width in WIDTHS:
                 page.set_viewport_size({"width": width, "height": 850})
                 assert page.evaluate("document.documentElement.scrollWidth") <= width, (name, lang, width)
                 page.wait_for_function("() => document.querySelector('.menu-toggle').hidden === (innerWidth > 820)")
@@ -156,6 +159,8 @@ def check_pages(page):
                     card = page.locator(".grid article#" + p["slug"])
                     href = f"playmat-{p['slug']}.html"
                     assert card.locator("h2 a").get_attribute("href") == href
+                    assert card.locator("img").get_attribute("src").endswith(f'/{p["sku"]}_mini.jpg')
+                    assert card.locator(".zoom").get_attribute("href").endswith(f'/{p["sku"]}.png')
                     assert credits[href] in card.locator(".credit").inner_text()
                     assert card.locator(".meta").inner_text() == f'{p["width"]} × 300 mm'
                 more = page.locator(".grid ~ .more-designs")
@@ -198,7 +203,7 @@ def check_pages(page):
               })
             }""")
             assert len([x for x in results if "shop" in x[0] and x[0]["product"] != "none"]) == (
-                12 if name == "playmats.html" else 2 if name.startswith("playmat-") else 0)
+                2 * len(PRODUCTS) if name == "playmats.html" else 2 if name.startswith("playmat-") else 0)
             for data, href, events in results:
                 if data["track"] == "booth_shipping_option":
                     locale = "zh-tw" if lang == "zh-Hant" else lang
@@ -222,7 +227,8 @@ def check_pages(page):
                     if name.startswith("playmat-"):
                         assert sku == p["sku"] and data["trackPosition"] == "product_detail"
             assert page.evaluate("dataLayer.filter(x=>x[0]==='config').length") == 1
-    print("OK: sitemap, 30 pages, 120 viewports, guide routes, partners, product links and shop events")
+    print(f"OK: sitemap, {page_count} pages, {page_count * len(WIDTHS)} viewports, "
+          "guide routes, partners, product links and shop events")
 
 
 def check_mobile_menu(page):

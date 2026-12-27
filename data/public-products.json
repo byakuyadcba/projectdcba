@@ -1,5 +1,25 @@
 [
   {
+    "sku": "TH75PM",
+    "slug": "reimu",
+    "width": 500,
+    "height": 300,
+    "material": "polyester_rubber",
+    "artist": "らぴぃす",
+    "booth": "9439670",
+    "akbh": "2100000185115"
+  },
+  {
+    "sku": "TH76PM",
+    "slug": "marisa",
+    "width": 500,
+    "height": 300,
+    "material": "polyester_rubber",
+    "artist": "らぴぃす",
+    "booth": "9439894",
+    "akbh": "2100000185122"
+  },
+  {
     "sku": "TH56PM",
     "slug": "sakuya",
     "width": 500,
